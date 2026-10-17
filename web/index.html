@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoWire Dashboard</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-sub: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #38bdf8;
+            --primary-hover: #0284c7;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        @media (min-width: 800px) {
+            .grid-2col {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+            }
+        }
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            gap: 12px;
+        }
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-title h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .badge {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .badge-online { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+        .badge-offline { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+
+        .connection-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        input, select, button {
+            font-family: inherit;
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-card-sub);
+            color: var(--text-main);
+        }
+        input[type="text"], input[type="password"] {
+            outline: none;
+            min-width: 150px;
+        }
+        input:focus { border-color: var(--primary); }
+        button {
+            cursor: pointer;
+            font-weight: 600;
+            background: var(--primary);
+            color: #0f172a;
+            border: none;
+            transition: all 0.2s;
+        }
+        button:hover { background: var(--primary-hover); }
+        button.btn-warn { background: var(--warning); color: #0f172a; }
+        button.btn-danger { background: var(--danger); color: #fff; }
+        button.btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+        button.btn-outline:hover { background: var(--bg-card-sub); }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 20px;
+        }
+        .card h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+        }
+        .stat-box {
+            background: var(--bg-card-sub);
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+        .stat-val {
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        /* Log Console */
+        .log-console {
+            background: #020617;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 13px;
+            height: 320px;
+            overflow-y: auto;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .log-entry { line-height: 1.4; word-break: break-all; }
+        .log-d { color: #64748b; }
+        .log-i { color: #38bdf8; }
+        .log-w { color: #fbbf24; }
+        .log-e { color: #f87171; font-weight: bold; }
+        .log-p { color: #a78bfa; }
+
+        .console-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .cmd-input-bar {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .cmd-input-bar input { flex-grow: 1; }
+
+        /* Plotter Canvas */
+        .plot-container {
+            width: 100%;
+            height: 220px;
+            background: #020617;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Commands Section */
+        .cmd-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        /* File Upload */
+        .dropzone {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--primary);
+            background: rgba(56, 189, 248, 0.05);
+        }
+        .progress-bar-bg {
+            height: 8px;
+            background: var(--bg-card-sub);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 12px;
+            display: none;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--primary);
+            transition: width 0.1s;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="header-title">
+            <h1 id="device-title">NoWire Dashboard</h1>
+            <span id="conn-badge" class="badge badge-offline">Offline</span>
+        </div>
+        <div class="connection-bar">
+            <input type="text" id="target-ip" placeholder="192.168.100.x" />
+            <button id="btn-connect" onclick="connectDevice()">Connect</button>
+            <button class="btn-outline" onclick="scanSubnet()" title="Scan local /24 subnet for NoWire devices">🔍 Scan</button>
+        </div>
+    </header>
+
+    <div class="grid-2col">
+        <!-- Telemetry & Live Stats -->
+        <div class="card">
+            <h2>Device Telemetry</h2>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Model</div>
+                    <div class="stat-val" id="stat-model">-</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Uptime</div>
+                    <div class="stat-val" id="stat-uptime">-</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Free Heap</div>
+                    <div class="stat-val" id="stat-heap">-</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">RSSI</div>
+                    <div class="stat-val" id="stat-rssi">-</div>
+                </div>
+            </div>
+            <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn-warn" onclick="triggerReboot()">Reboot Device</button>
+                <button class="btn-danger" onclick="triggerResetWifi()">Forget Wi-Fi</button>
+            </div>
+        </div>
+
+        <!-- Real-Time Telemetry Plotter -->
+        <div class="card">
+            <h2>Real-Time Plotter <span style="font-size:12px; color:var(--text-muted);" id="plot-series-legend"></span></h2>
+            <div class="plot-container">
+                <canvas id="plotCanvas"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Log Console -->
+    <div class="card">
+        <div class="console-controls">
+            <h2>Live Logs & Terminal</h2>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <select id="log-filter" onchange="renderLogs()">
+                    <option value="ALL">All Levels</option>
+                    <option value="D">Debug & Above</option>
+                    <option value="I" selected>Info & Above</option>
+                    <option value="W">Warn & Error</option>
+                    <option value="E">Errors Only</option>
+                </select>
+                <button class="btn-outline" onclick="togglePauseLog()" id="btn-pause-log">Pause</button>
+                <button class="btn-outline" onclick="clearLogs()">Clear</button>
+            </div>
+        </div>
+
+        <div class="log-console" id="log-container"></div>
+
+        <div class="cmd-input-bar">
+            <input type="text" id="cmd-input" placeholder="Type custom command or G-Code (e.g. PING, STATUS, G0 X10)..." onkeydown="if(event.key==='Enter') sendCommand()" />
+            <button onclick="sendCommand()">Send</button>
+        </div>
+
+        <div id="dynamic-commands-section" style="margin-top: 12px; display: none;">
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Registered Device Commands:</div>
+            <div class="cmd-buttons" id="cmd-buttons-list"></div>
+        </div>
+    </div>
+
+    <!-- Settings & Firmware Update -->
+    <div class="grid-2col">
+        <div class="card">
+            <h2>Configuration</h2>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div>
+                    <label style="font-size: 12px; color: var(--text-muted);">Hostname</label>
+                    <input type="text" id="cfg-host" style="width: 100%; margin-top: 4px;" />
+                </div>
+                <div>
+                    <label style="font-size: 12px; color: var(--text-muted);">OTA Password (optional)</label>
+                    <input type="password" id="cfg-ota-pass" placeholder="Leave empty for open" style="width: 100%; margin-top: 4px;" />
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <input type="checkbox" id="cfg-wifi-log" style="width: auto; cursor: pointer;" />
+                    <label for="cfg-wifi-log" style="cursor: pointer; font-size: 14px;">Enable Wi-Fi Logging on Next Boot</label>
+                </div>
+                <button onclick="saveSettings()">Save Settings</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Firmware Update (.bin)</h2>
+            <div class="dropzone" id="drop-area" onclick="document.getElementById('firmware-file').click()">
+                <input type="file" id="firmware-file" accept=".bin" style="display: none;" onchange="handleFileSelect(this.files[0])" />
+                <div id="drop-label">Click or Drag & Drop <strong>firmware.bin</strong> here</div>
+            </div>
+            <div class="progress-bar-bg" id="upload-progress-bg">
+                <div class="progress-bar-fill" id="upload-progress-fill"></div>
+            </div>
+            <div id="upload-status" style="font-size: 13px; margin-top: 8px; color: var(--text-muted); text-align: center;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let activeIp = '';
+    let wsPort = 81;
+    let ws = null;
+    let pollInterval = null;
+    let isLogPaused = false;
+    let rawLogs = [];
+    const maxLogEntries = 600;
+
+    // Real-Time Plotter Data
+    const plotData = {}; // seriesName -> [{t, v}]
+    const plotColors = ['#38bdf8', '#34d399', '#f43f5e', '#fbbf24', '#a78bfa'];
+    let seriesColorMap = {};
+    let nextColorIndex = 0;
+
+    // Read URL Parameters on load (e.g. ?ip=192.168.100.36&host=FireBeetle&ws=81)
+    window.addEventListener('DOMContentLoaded', () => {
+        const params = new URLSearchParams(window.location.search);
+        const ip = params.get('ip');
+        const host = params.get('host');
+        const wsParam = params.get('ws');
+
+        if (wsParam) wsPort = parseInt(wsParam, 10);
+        if (host) document.getElementById('device-title').innerText = host;
+        if (ip) {
+            document.getElementById('target-ip').value = ip;
+            connectDevice(ip);
+        }
+        setupDropzone();
+        initCanvas();
+    });
+
+    function connectDevice(ip) {
+        if (!ip) ip = document.getElementById('target-ip').value.trim();
+        if (!ip) return;
+        activeIp = ip;
+
+        // Fetch /api/info
+        fetchDeviceInfo();
+        if (pollInterval) clearInterval(pollInterval);
+        pollInterval = setInterval(fetchDeviceInfo, 4000);
+
+        // Open WebSocket on port 81
+        setupWebSocket(ip, wsPort);
+    }
+
+    function setupWebSocket(ip, port) {
+        if (ws) {
+            ws.close();
+            ws = null;
+        }
+
+        const wsUrl = `ws://${ip}:${port}/`;
+        try {
+            ws = new WebSocket(wsUrl);
+            ws.onopen = () => {
+                setOnlineBadge(true);
+                addLogEntry('I', 'Connected to live WebSocket log stream');
+            };
+            ws.onmessage = (evt) => {
+                handleIncomingMessage(evt.data);
+            };
+            ws.onclose = () => {
+                setOnlineBadge(false);
+            };
+            ws.onerror = () => {
+                setOnlineBadge(false);
+            };
+        } catch (e) {
+            console.warn('WebSocket connection error:', e);
+        }
+    }
+
+    function handleIncomingMessage(text) {
+        // Check for plotter stream line: @plot:{"t":1234,"k":"speed","v":42.50}
+        if (text.startsWith('@plot:')) {
+            try {
+                const json = JSON.parse(text.substring(6));
+                recordPlotPoint(json.k, json.t, json.v);
+            } catch (e) {
+                // Ignore parse error
+            }
+            return;
+        }
+
+        // Standard log line: [I] [12345] Message...
+        let level = 'I';
+        if (text.startsWith('[D]')) level = 'D';
+        else if (text.startsWith('[W]')) level = 'W';
+        else if (text.startsWith('[E]')) level = 'E';
+
+        addLogEntry(level, text);
+    }
+
+    function addLogEntry(level, text) {
+        rawLogs.push({ level, text, id: Date.now() });
+        if (rawLogs.length > maxLogEntries) rawLogs.shift();
+        if (!isLogPaused) renderLogs();
+    }
+
+    function renderLogs() {
+        const container = document.getElementById('log-container');
+        const filter = document.getElementById('log-filter').value;
+
+        const filtered = rawLogs.filter(item => {
+            if (filter === 'ALL') return true;
+            if (filter === 'D') return true;
+            if (filter === 'I') return item.level !== 'D';
+            if (filter === 'W') return item.level === 'W' || item.level === 'E';
+            if (filter === 'E') return item.level === 'E';
+            return true;
+        });
+
+        container.innerHTML = filtered.map(item => {
+            const cls = `log-${item.level.toLowerCase()}`;
+            return `<div class="log-entry ${cls}">${escapeHtml(item.text)}</div>`;
+        }).join('');
+
+        if (!isLogPaused) {
+            container.scrollTop = container.scrollHeight;
+        }
+    }
+
+    function togglePauseLog() {
+        isLogPaused = !isLogPaused;
+        document.getElementById('btn-pause-log').innerText = isLogPaused ? 'Resume' : 'Pause';
+        if (!isLogPaused) renderLogs();
+    }
+
+    function clearLogs() {
+        rawLogs = [];
+        renderLogs();
+    }
+
+    async function fetchDeviceInfo() {
+        if (!activeIp) return;
+        try {
+            const resp = await fetch(`http://${activeIp}/api/info`);
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+
+            setOnlineBadge(true);
+            document.getElementById('device-title').innerText = data.hostname || 'NoWire Device';
+            document.getElementById('stat-model').innerText = data.chip_model;
+            document.getElementById('stat-heap').innerText = (data.free_heap / 1024).toFixed(1) + ' KB';
+            document.getElementById('stat-rssi').innerText = data.rssi + ' dBm';
+
+            const sec = Math.floor(data.uptime_ms / 1000);
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            const s = sec % 60;
+            document.getElementById('stat-uptime').innerText = `${h}h ${m}m ${s}s`;
+
+            if (document.getElementById('cfg-host').value === '') {
+                document.getElementById('cfg-host').value = data.hostname || '';
+                document.getElementById('cfg-wifi-log').checked = data.wifi_logging;
+            }
+
+            renderCommandButtons(data.commands || []);
+        } catch (e) {
+            setOnlineBadge(false);
+        }
+    }
+
+    function setOnlineBadge(online) {
+        const badge = document.getElementById('conn-badge');
+        badge.innerText = online ? 'Online' : 'Offline';
+        badge.className = `badge ${online ? 'badge-online' : 'badge-offline'}`;
+    }
+
+    function renderCommandButtons(commands) {
+        const section = document.getElementById('dynamic-commands-section');
+        const list = document.getElementById('cmd-buttons-list');
+        if (!commands || commands.length === 0) {
+            section.style.display = 'none';
+            return;
+        }
+        section.style.display = 'block';
+        list.innerHTML = commands.map(c => {
+            return `<button class="btn-outline" onclick="dispatchDirectCommand('${c.name}')" title="${escapeHtml(c.desc)}">${escapeHtml(c.name)}</button>`;
+        }).join('');
+    }
+
+    async function dispatchDirectCommand(cmd) {
+        document.getElementById('cmd-input').value = cmd;
+        await sendCommand();
+    }
+
+    async function sendCommand() {
+        const input = document.getElementById('cmd-input');
+        const line = input.value.trim();
+        if (!line) return;
+
+        addLogEntry('I', `> ${line}`);
+        input.value = '';
+
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(line);
+        } else {
+            try {
+                const resp = await fetch(`http://${activeIp}/api/cmd`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `cmd=${encodeURIComponent(line)}`
+                });
+                const res = await resp.json();
+                addLogEntry(res.ok ? 'I' : 'E', `< ${res.message}`);
+            } catch (e) {
+                addLogEntry('E', `Command error: ${e.message}`);
+            }
+        }
+    }
+
+    async function triggerReboot() {
+        if (!confirm('Reboot chip now?')) return;
+        try {
+            await fetch(`http://${activeIp}/api/reboot`, { method: 'POST' });
+            addLogEntry('W', 'Reboot signal sent. Reconnecting in 5s...');
+            setOnlineBadge(false);
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    async function triggerResetWifi() {
+        if (!confirm('Forget Wi-Fi credentials and start setup portal on next boot?')) return;
+        try {
+            await fetch(`http://${activeIp}/api/reset-wifi`, { method: 'POST' });
+            alert('Wi-Fi credentials erased. Connect to device setup AP to configure.');
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    async function saveSettings() {
+        const host = document.getElementById('cfg-host').value.trim();
+        const wifiLog = document.getElementById('cfg-wifi-log').checked ? '1' : '0';
+        const otaPass = document.getElementById('cfg-ota-pass').value;
+
+        const body = `hostname=${encodeURIComponent(host)}&wifi_logging=${wifiLog}&ota_password=${encodeURIComponent(otaPass)}`;
+        try {
+            const resp = await fetch(`http://${activeIp}/api/settings`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+                body
+            });
+            const res = await resp.json();
+            alert(res.message || 'Settings saved');
+        } catch (e) {
+            alert('Save error: ' + e.message);
+        }
+    }
+
+    // Subnet Scanner Fallback
+    async function scanSubnet() {
+        const base = prompt('Enter first 3 octets to scan:', '192.168.100');
+        if (!base) return;
+
+        addLogEntry('I', `Scanning ${base}.1 - ${base}.254 for NoWire devices...`);
+        const promises = [];
+        for (let i = 1; i <= 254; i++) {
+            const candidateIp = `${base}.${i}`;
+            const p = fetch(`http://${candidateIp}/api/info`, { signal: AbortSignal.timeout(1200) })
+                .then(r => r.json())
+                .then(data => {
+                    addLogEntry('I', `Found device: ${data.hostname} @ ${candidateIp}`);
+                    document.getElementById('target-ip').value = candidateIp;
+                    connectDevice(candidateIp);
+                }).catch(() => {});
+            promises.push(p);
+        }
+        await Promise.allSettled(promises);
+    }
+
+    // Plotter Canvas Logic
+    let canvas, ctx;
+    function initCanvas() {
+        canvas = document.getElementById('plotCanvas');
+        ctx = canvas.getContext('2d');
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        requestAnimationFrame(drawPlot);
+    }
+
+    function resizeCanvas() {
+        if (!canvas) return;
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+    }
+
+    function recordPlotPoint(key, t, v) {
+        if (!plotData[key]) {
+            plotData[key] = [];
+            seriesColorMap[key] = plotColors[nextColorIndex % plotColors.length];
+            nextColorIndex++;
+            updatePlotLegend();
+        }
+        plotData[key].push({ t, v });
+        if (plotData[key].length > 100) plotData[key].shift();
+    }
+
+    function updatePlotLegend() {
+        const legend = document.getElementById('plot-series-legend');
+        legend.innerHTML = Object.keys(plotData).map(k => {
+            return `<span style="color:${seriesColorMap[k]}; margin-left: 8px;">● ${k}</span>`;
+        }).join('');
+    }
+
+    function drawPlot() {
+        if (!canvas || !ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Draw grid
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1;
+        for (let y = 20; y < h; y += 40) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        // Determine min/max value across all series
+        let minVal = Infinity, maxVal = -Infinity;
+        let hasData = false;
+        for (const k in plotData) {
+            for (const pt of plotData[k]) {
+                hasData = true;
+                if (pt.v < minVal) minVal = pt.v;
+                if (pt.v > maxVal) maxVal = pt.v;
+            }
+        }
+
+        if (!hasData) {
+            ctx.fillStyle = '#475569';
+            ctx.font = '12px sans-serif';
+            ctx.fillText('Awaiting @plot telemetry...', 15, h / 2);
+            requestAnimationFrame(drawPlot);
+            return;
+        }
+
+        if (maxVal === minVal) { maxVal += 1; minVal -= 1; }
+        const range = maxVal - minVal;
+
+        for (const k in plotData) {
+            const pts = plotData[k];
+            if (pts.length < 2) continue;
+
+            ctx.strokeStyle = seriesColorMap[k] || '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+
+            for (let i = 0; i < pts.length; i++) {
+                const x = (i / (pts.length - 1)) * (w - 20) + 10;
+                const y = h - ((pts[i].v - minVal) / range) * (h - 30) - 15;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        requestAnimationFrame(drawPlot);
+    }
+
+    // Firmware Drag-and-Drop
+    function setupDropzone() {
+        const dropArea = document.getElementById('drop-area');
+        ['dragenter', 'dragover'].forEach(name => {
+            dropArea.addEventListener(name, (e) => { e.preventDefault(); dropArea.classList.add('dragover'); });
+        });
+        ['dragleave', 'drop'].forEach(name => {
+            dropArea.addEventListener(name, (e) => { e.preventDefault(); dropArea.classList.remove('dragover'); });
+        });
+        dropArea.addEventListener('drop', (e) => {
+            if (e.dataTransfer.files.length) handleFileSelect(e.dataTransfer.files[0]);
+        });
+    }
+
+    async function handleFileSelect(file) {
+        if (!file || !file.name.endsWith('.bin')) {
+            alert('Please select a valid .bin firmware binary');
+            return;
+        }
+        if (!confirm(`Flash ${file.name} (${(file.size / 1024).toFixed(1)} KB) to ${activeIp}?`)) return;
+
+        const progressBg = document.getElementById('upload-progress-bg');
+        const progressFill = document.getElementById('upload-progress-fill');
+        const statusText = document.getElementById('upload-status');
+
+        progressBg.style.display = 'block';
+        progressFill.style.width = '0%';
+        statusText.innerText = 'Uploading firmware...';
+
+        const formData = new FormData();
+        formData.append('firmware', file);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `http://${activeIp}/api/update`);
+        xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable) {
+                const pct = Math.round((e.loaded / e.total) * 100);
+                progressFill.style.width = pct + '%';
+                statusText.innerText = `Uploading: ${pct}%`;
+            }
+        };
+        xhr.onload = () => {
+            if (xhr.status === 200) {
+                statusText.innerText = 'Upload successful! Device is rebooting...';
+                setOnlineBadge(false);
+            } else {
+                statusText.innerText = 'Upload failed: ' + xhr.responseText;
+            }
+        };
+        xhr.onerror = () => {
+            statusText.innerText = 'Upload connection error.';
+        };
+        xhr.send(formData);
+    }
+
+    function escapeHtml(s) {
+        return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+</script>
+</body>
+</html>

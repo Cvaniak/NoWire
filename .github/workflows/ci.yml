@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lint-and-format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install clang-format
+        run: sudo apt-get update && sudo apt-get install -y clang-format
+
+      - name: Check Formatting
+        run: |
+          find include src examples test -type f \( -name "*.hpp" -o -name "*.h" -o -name "*.cpp" \) | xargs clang-format --dry-run --Werror
+
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        environment: [ native, esp32, esp32s3, esp32c3, esp8266 ]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO
+        run: |
+          pip install --upgrade platformio
+
+      - name: Run Native Unit Tests
+        if: matrix.environment == 'native'
+        run: pio test -e native
+
+      - name: Compile Embedded Target
+        if: matrix.environment != 'native'
+        run: pio run -e ${{ matrix.environment }}

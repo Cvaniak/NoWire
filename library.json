@@ -1,0 +1,55 @@
+{
+  "name": "NoWire",
+  "version": "0.1.0",
+  "description": "Modern C++ wireless management library for ESP32 and ESP8266: WiFiManager captive portal, NVS persistence, OTA updates (CLI & HTTP), Telnet/WebSocket remote logging, real-time plotting, and REST API.",
+  "keywords": [
+    "wifi",
+    "wifimanager",
+    "ota",
+    "logging",
+    "telnet",
+    "websocket",
+    "plotter",
+    "esp32",
+    "esp8266",
+    "rest-api"
+  ],
+  "authors": [
+    {
+      "name": "Cvaniak",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/Cvaniak/NoWire",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Cvaniak/NoWire.git"
+  },
+  "frameworks": "arduino",
+  "platforms": [
+    "espressif32",
+    "espressif8266"
+  ],
+  "dependencies": {
+    "tzapu/WiFiManager": "^2.0.17",
+    "links2004/WebSockets": "^2.4.1"
+  },
+  "build": {
+    "includeDir": "include",
+    "srcDir": "src",
+    "flags": [
+      "-std=gnu++17"
+    ]
+  },
+  "export": {
+    "include": [
+      "include/*",
+      "src/*",
+      "library.json",
+      "library.properties",
+      "README.md",
+      "LICENSE"
+    ]
+  }
+}
