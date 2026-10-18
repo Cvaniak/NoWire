@@ -83,10 +83,25 @@ size_t Logger::write(uint8_t byte) {
     return write(&byte, 1);
 }
 
+#if defined(ESP32)
+#include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
+static SemaphoreHandle_t s_log_mutex = nullptr;
+#endif
+
 size_t Logger::write(const uint8_t* buffer, size_t size) {
     if (!buffer || size == 0) {
         return 0;
     }
+
+#if defined(ESP32)
+    if (!s_log_mutex) {
+        s_log_mutex = xSemaphoreCreateMutex();
+    }
+    if (s_log_mutex) {
+        xSemaphoreTake(s_log_mutex, portMAX_DELAY);
+    }
+#endif
 
 #if defined(ARDUINO)
     if (serial_enabled_) {
@@ -111,6 +126,12 @@ size_t Logger::write(const uint8_t* buffer, size_t size) {
             sink->writeBytes(buffer, size);
         }
     }
+
+#if defined(ESP32)
+    if (s_log_mutex) {
+        xSemaphoreGive(s_log_mutex);
+    }
+#endif
 
     return size;
 }

@@ -10,17 +10,38 @@ namespace nowire {
 WebSocketSink::WebSocketSink(uint16_t port) : server_(port), port_(port) {}
 
 void WebSocketSink::begin() {
+#if defined(ESP32)
+    if (!mutex_) {
+        mutex_ = xSemaphoreCreateRecursiveMutex();
+    }
+#endif
     server_.begin();
+    server_.enableHeartbeat(15000, 4000, 2);
     server_.onEvent([this](uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
         onWebSocketEvent(num, type, payload, length);
     });
 }
 
 void WebSocketSink::loop() {
+#if defined(ESP32)
+    if (mutex_) {
+        xSemaphoreTakeRecursive(mutex_, portMAX_DELAY);
+    }
+#endif
     server_.loop();
+#if defined(ESP32)
+    if (mutex_) {
+        xSemaphoreGiveRecursive(mutex_);
+    }
+#endif
 }
 
 void WebSocketSink::onWebSocketEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
+#if defined(ESP32)
+    if (mutex_) {
+        xSemaphoreTakeRecursive(mutex_, portMAX_DELAY);
+    }
+#endif
     switch (type) {
         case WStype_CONNECTED:
             ++active_clients_;
@@ -54,12 +75,27 @@ void WebSocketSink::onWebSocketEvent(uint8_t num, WStype_t type, uint8_t* payloa
         default:
             break;
     }
+#if defined(ESP32)
+    if (mutex_) {
+        xSemaphoreGiveRecursive(mutex_);
+    }
+#endif
 }
 
 void WebSocketSink::writeBytes(const uint8_t* data, size_t len) {
+#if defined(ESP32)
+    if (mutex_) {
+        xSemaphoreTakeRecursive(mutex_, portMAX_DELAY);
+    }
+#endif
     if (active_clients_ > 0 && data && len > 0) {
         server_.broadcastTXT(data, len);
     }
+#if defined(ESP32)
+    if (mutex_) {
+        xSemaphoreGiveRecursive(mutex_);
+    }
+#endif
 }
 
 bool WebSocketSink::isActive() const {

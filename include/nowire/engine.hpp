@@ -39,7 +39,9 @@ public:
 
 private:
     void handlePendingActions();
+    void startNetworkServices();
 
+    bool services_started_ = false;
     StaticConfig static_cfg_{};
     PersistedSettings settings_{};
     Logger logger_{};

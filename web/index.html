@@ -71,6 +71,7 @@
         }
         .badge-online { background: rgba(34, 197, 94, 0.2); color: var(--success); }
         .badge-offline { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+        .badge-connecting { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
 
         .connection-bar {
             display: flex;
@@ -382,10 +383,20 @@
         initCanvas();
     });
 
+    let reconnectTimeout = null;
+
     function connectDevice(ip) {
         if (!ip) ip = document.getElementById('target-ip').value.trim();
-        if (!ip) return;
+        if (!ip) {
+            alert('Please enter a target device IP (e.g. 192.168.1.26)');
+            return;
+        }
         activeIp = ip;
+        setOnlineBadge('connecting');
+        addLogEntry('I', `Attempting connection to http://${ip}/ and ws://${ip}:${wsPort}...`);
+
+        const btn = document.getElementById('btn-connect');
+        if (btn) btn.innerText = 'Connecting...';
 
         // Fetch /api/info
         fetchDeviceInfo();
@@ -397,8 +408,12 @@
     }
 
     function setupWebSocket(ip, port) {
+        if (reconnectTimeout) {
+            clearTimeout(reconnectTimeout);
+            reconnectTimeout = null;
+        }
         if (ws) {
-            ws.close();
+            try { ws.close(); } catch(e) {}
             ws = null;
         }
 
@@ -407,41 +422,62 @@
             ws = new WebSocket(wsUrl);
             ws.onopen = () => {
                 setOnlineBadge(true);
-                addLogEntry('I', 'Connected to live WebSocket log stream');
+                const btn = document.getElementById('btn-connect');
+                if (btn) btn.innerText = 'Connected';
+                addLogEntry('I', `Connected to live WebSocket stream (${wsUrl})`);
             };
             ws.onmessage = (evt) => {
                 handleIncomingMessage(evt.data);
             };
             ws.onclose = () => {
-                setOnlineBadge(false);
+                const btn = document.getElementById('btn-connect');
+                if (btn) btn.innerText = 'Connect';
+                // Auto-reconnect if still active
+                if (activeIp === ip) {
+                    addLogEntry('W', 'WebSocket disconnected. Auto-reconnecting in 3s...');
+                    reconnectTimeout = setTimeout(() => {
+                        setupWebSocket(ip, port);
+                    }, 3000);
+                }
             };
-            ws.onerror = () => {
-                setOnlineBadge(false);
+            ws.onerror = (err) => {
+                console.warn('WebSocket connection error:', err);
+                const btn = document.getElementById('btn-connect');
+                if (btn && btn.innerText === 'Connecting...') {
+                    addLogEntry('E', `WebSocket connection failed on ws://${ip}:${port}`);
+                    btn.innerText = 'Connect';
+                }
             };
         } catch (e) {
             console.warn('WebSocket connection error:', e);
+            addLogEntry('E', `WebSocket connection error: ${e.message}`);
+            const btn = document.getElementById('btn-connect');
+            if (btn) btn.innerText = 'Connect';
         }
     }
 
     function handleIncomingMessage(text) {
-        // Check for plotter stream line: @plot:{"t":1234,"k":"speed","v":42.50}
-        if (text.startsWith('@plot:')) {
-            try {
-                const json = JSON.parse(text.substring(6));
-                recordPlotPoint(json.k, json.t, json.v);
-            } catch (e) {
-                // Ignore parse error
+        if (!text) return;
+        const lines = text.split(/\r?\n/);
+        for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line) continue;
+
+            if (line.startsWith('@plot:')) {
+                try {
+                    const json = JSON.parse(line.substring(6));
+                    recordPlotPoint(json.k, json.t, json.v);
+                } catch (e) {
+                    // Ignore parse error on truncated lines
+                }
+            } else {
+                let level = 'I';
+                if (line.startsWith('[D]')) level = 'D';
+                else if (line.startsWith('[W]')) level = 'W';
+                else if (line.startsWith('[E]')) level = 'E';
+                addLogEntry(level, line);
             }
-            return;
         }
-
-        // Standard log line: [I] [12345] Message...
-        let level = 'I';
-        if (text.startsWith('[D]')) level = 'D';
-        else if (text.startsWith('[W]')) level = 'W';
-        else if (text.startsWith('[E]')) level = 'E';
-
-        addLogEntry(level, text);
     }
 
     function addLogEntry(level, text) {
@@ -510,14 +546,30 @@
 
             renderCommandButtons(data.commands || []);
         } catch (e) {
-            setOnlineBadge(false);
+            console.warn('Fetch device info error:', e);
+            const btn = document.getElementById('btn-connect');
+            if (btn && btn.innerText === 'Connecting...') {
+                addLogEntry('E', `Could not reach http://${activeIp}/api/info (${e.message})`);
+                btn.innerText = 'Connect';
+            }
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                setOnlineBadge(false);
+            }
         }
     }
 
-    function setOnlineBadge(online) {
+    function setOnlineBadge(state) {
         const badge = document.getElementById('conn-badge');
-        badge.innerText = online ? 'Online' : 'Offline';
-        badge.className = `badge ${online ? 'badge-online' : 'badge-offline'}`;
+        if (state === 'connecting') {
+            badge.innerText = 'Connecting...';
+            badge.className = 'badge badge-connecting';
+        } else if (state === true || state === 'online') {
+            badge.innerText = 'Online';
+            badge.className = 'badge badge-online';
+        } else {
+            badge.innerText = 'Offline';
+            badge.className = 'badge badge-offline';
+        }
     }
 
     function renderCommandButtons(commands) {
@@ -605,23 +657,36 @@
 
     // Subnet Scanner Fallback
     async function scanSubnet() {
-        const base = prompt('Enter first 3 octets to scan:', '192.168.100');
+        let defaultBase = '192.168.1';
+        const currentVal = document.getElementById('target-ip').value.trim();
+        if (currentVal && currentVal.split('.').length === 4) {
+            defaultBase = currentVal.substring(0, currentVal.lastIndexOf('.'));
+        } else if (window.location.hostname && window.location.hostname.split('.').length === 4) {
+            defaultBase = window.location.hostname.substring(0, window.location.hostname.lastIndexOf('.'));
+        }
+
+        const base = prompt('Enter first 3 octets to scan (e.g. 192.168.1 or 192.168.100):', defaultBase);
         if (!base) return;
 
         addLogEntry('I', `Scanning ${base}.1 - ${base}.254 for NoWire devices...`);
+        let foundAny = false;
         const promises = [];
         for (let i = 1; i <= 254; i++) {
             const candidateIp = `${base}.${i}`;
             const p = fetch(`http://${candidateIp}/api/info`, { signal: AbortSignal.timeout(1200) })
                 .then(r => r.json())
                 .then(data => {
-                    addLogEntry('I', `Found device: ${data.hostname} @ ${candidateIp}`);
+                    foundAny = true;
+                    addLogEntry('I', `Found NoWire device: "${data.hostname}" @ ${candidateIp}`);
                     document.getElementById('target-ip').value = candidateIp;
                     connectDevice(candidateIp);
                 }).catch(() => {});
             promises.push(p);
         }
         await Promise.allSettled(promises);
+        if (!foundAny) {
+            addLogEntry('W', `Scan finished: No devices responded on ${base}.1 - 254.`);
+        }
     }
 
     // Plotter Canvas Logic
@@ -641,77 +706,100 @@
     }
 
     function recordPlotPoint(key, t, v) {
+        if (typeof v !== 'number' || isNaN(v) || !isFinite(v)) return;
         if (!plotData[key]) {
             plotData[key] = [];
             seriesColorMap[key] = plotColors[nextColorIndex % plotColors.length];
             nextColorIndex++;
             updatePlotLegend();
         }
-        plotData[key].push({ t, v });
-        if (plotData[key].length > 100) plotData[key].shift();
+        plotData[key].push({ t: Number(t) || Date.now(), v });
+        if (plotData[key].length > 120) plotData[key].shift();
     }
 
     function updatePlotLegend() {
         const legend = document.getElementById('plot-series-legend');
         legend.innerHTML = Object.keys(plotData).map(k => {
-            return `<span style="color:${seriesColorMap[k]}; margin-left: 8px;">● ${k}</span>`;
+            return `<span style="color:${seriesColorMap[k]}; margin-left: 8px;">● ${escapeHtml(k)}</span>`;
         }).join('');
     }
 
     function drawPlot() {
-        if (!canvas || !ctx) return;
-        const w = canvas.width;
-        const h = canvas.height;
+        try {
+            if (!canvas || !ctx) return;
+            const w = canvas.width;
+            const h = canvas.height;
 
-        ctx.clearRect(0, 0, w, h);
+            ctx.clearRect(0, 0, w, h);
 
-        // Draw grid
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 1;
-        for (let y = 20; y < h; y += 40) {
-            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-        }
-
-        // Determine min/max value across all series
-        let minVal = Infinity, maxVal = -Infinity;
-        let hasData = false;
-        for (const k in plotData) {
-            for (const pt of plotData[k]) {
-                hasData = true;
-                if (pt.v < minVal) minVal = pt.v;
-                if (pt.v > maxVal) maxVal = pt.v;
+            // Draw subtle horizontal grid lines
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            for (let y = 25; y < h; y += 40) {
+                ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(w, y); ctx.stroke();
             }
-        }
 
-        if (!hasData) {
-            ctx.fillStyle = '#475569';
-            ctx.font = '12px sans-serif';
-            ctx.fillText('Awaiting @plot telemetry...', 15, h / 2);
+            // Stream status indicator in top-right
+            const isWsOpen = ws && ws.readyState === WebSocket.OPEN;
+            ctx.fillStyle = isWsOpen ? '#22c55e' : '#ef4444';
+            ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(isWsOpen ? '● Stream Live' : '○ Stream Paused', w - 12, 18);
+            ctx.textAlign = 'left';
+
+            // Determine min/max value across all series
+            let minVal = Infinity, maxVal = -Infinity;
+            let hasData = false;
+            for (const k in plotData) {
+                for (const pt of plotData[k]) {
+                    hasData = true;
+                    if (pt.v < minVal) minVal = pt.v;
+                    if (pt.v > maxVal) maxVal = pt.v;
+                }
+            }
+
+            if (!hasData) {
+                ctx.fillStyle = '#475569';
+                ctx.font = '12px sans-serif';
+                ctx.fillText('Awaiting @plot telemetry...', 45, h / 2);
+                return;
+            }
+
+            if (maxVal === minVal) { maxVal += 1; minVal -= 1; }
+            const range = maxVal - minVal;
+
+            // Y-axis scale labels
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px monospace';
+            ctx.fillText(maxVal >= 100 || maxVal <= -100 ? maxVal.toFixed(0) : maxVal.toFixed(1), 6, 20);
+            ctx.fillText(minVal >= 100 || minVal <= -100 ? minVal.toFixed(0) : minVal.toFixed(1), 6, h - 10);
+
+            // Left axis line
+            ctx.strokeStyle = '#334155';
+            ctx.beginPath(); ctx.moveTo(40, 10); ctx.lineTo(40, h - 10); ctx.stroke();
+
+            // Plot each series
+            for (const k in plotData) {
+                const pts = plotData[k];
+                if (pts.length < 2) continue;
+
+                ctx.strokeStyle = seriesColorMap[k] || '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+
+                for (let i = 0; i < pts.length; i++) {
+                    const x = (i / (pts.length - 1)) * (w - 55) + 45;
+                    const y = h - ((pts[i].v - minVal) / range) * (h - 35) - 18;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+        } catch (e) {
+            console.error('drawPlot error:', e);
+        } finally {
             requestAnimationFrame(drawPlot);
-            return;
         }
-
-        if (maxVal === minVal) { maxVal += 1; minVal -= 1; }
-        const range = maxVal - minVal;
-
-        for (const k in plotData) {
-            const pts = plotData[k];
-            if (pts.length < 2) continue;
-
-            ctx.strokeStyle = seriesColorMap[k] || '#38bdf8';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-
-            for (let i = 0; i < pts.length; i++) {
-                const x = (i / (pts.length - 1)) * (w - 20) + 10;
-                const y = h - ((pts[i].v - minVal) / range) * (h - 30) - 15;
-                if (i === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-        }
-
-        requestAnimationFrame(drawPlot);
     }
 
     // Firmware Drag-and-Drop

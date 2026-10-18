@@ -61,29 +61,47 @@ void NoWireEngine::begin(const StaticConfig& config) {
         [this]() { scheduleReboot(500); },
         [this]() { factoryResetWifi(); });
 
+    wifi_.onStateChange([this](WifiState state) {
+        if (state == WifiState::kConnected) {
+            startNetworkServices();
+        }
+    });
+
     // Connect to Wi-Fi or launch captive portal
     wifi_.begin(static_cfg_, &settings_);
 
-    // Start network services
+    // If already connected during begin()
     if (wifi_.isConnected()) {
-        if (static_cfg_.transports.telnet) {
-            telnet_.begin();
-        }
-        if (static_cfg_.transports.websocket) {
-            websocket_.begin();
-        }
-        http_.begin();
-        ota_.begin(static_cfg_, settings_);
-
-        logger_.info("NoWire started on http://%s (mDNS: %s.local)",
-                     wifi_.ipAddress(), settings_.hostname);
+        startNetworkServices();
     }
+}
+
+void NoWireEngine::startNetworkServices() {
+    if (services_started_) {
+        return;
+    }
+    services_started_ = true;
+
+    if (static_cfg_.transports.telnet) {
+        telnet_.begin();
+    }
+    if (static_cfg_.transports.websocket) {
+        websocket_.begin();
+    }
+    http_.begin();
+    ota_.begin(static_cfg_, settings_);
+
+    logger_.info("NoWire started on http://%s (mDNS: %s.local)",
+                 wifi_.ipAddress(), settings_.hostname);
 }
 
 void NoWireEngine::loop() {
     wifi_.loop();
 
     if (wifi_.isConnected()) {
+        if (!services_started_) {
+            startNetworkServices();
+        }
         if (static_cfg_.transports.telnet) {
             telnet_.loop();
         }

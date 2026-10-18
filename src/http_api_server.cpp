@@ -28,6 +28,10 @@ void HttpApiServer::setDependencies(const StaticConfig* static_cfg,
 
 void HttpApiServer::begin() {
     server_.on("/", HTTP_GET, [this]() { handleRoot(); });
+    server_.on("/favicon.ico", HTTP_GET, [this]() {
+        sendCorsHeaders();
+        server_.send(204);
+    });
     server_.on("/api/info", HTTP_GET, [this]() { handleInfo(); });
     server_.on("/api/settings", HTTP_POST, [this]() { handleSettings(); });
     server_.on("/api/reboot", HTTP_POST, [this]() { handleReboot(); });
@@ -50,7 +54,8 @@ void HttpApiServer::loop() {
 void HttpApiServer::sendCorsHeaders() {
     server_.sendHeader("Access-Control-Allow-Origin", "*");
     server_.sendHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    server_.sendHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    server_.sendHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With");
+    server_.sendHeader("Access-Control-Allow-Private-Network", "true");
 }
 
 bool HttpApiServer::checkAuth() {
@@ -224,11 +229,27 @@ void HttpApiServer::handleCmd() {
     }
 
     String line;
-    if (server_.hasArg("plain")) {
-        line = server_.arg("plain");
-    } else if (server_.hasArg("cmd")) {
+    if (server_.hasArg("cmd")) {
         line = server_.arg("cmd");
+    } else if (server_.hasArg("plain")) {
+        line = server_.arg("plain");
+        int idx = line.indexOf("\"command\":");
+        if (idx < 0) {
+            idx = line.indexOf("\"cmd\":");
+        }
+        if (idx >= 0) {
+            int start = line.indexOf(':', idx) + 1;
+            while (start < line.length() && (line[start] == ' ' || line[start] == '\"')) {
+                start++;
+            }
+            int end = line.indexOf('\"', start);
+            if (end > start) {
+                line = line.substring(start, end);
+            }
+        }
     }
+
+    line.trim();
 
     if (line.length() == 0) {
         server_.send(400, "application/json", "{\"ok\":false,\"message\":\"Missing cmd body\"}");
@@ -282,8 +303,8 @@ void HttpApiServer::handleUpdateEnd() {
 }
 
 void HttpApiServer::handleNotFound() {
+    sendCorsHeaders();
     if (server_.method() == HTTP_OPTIONS) {
-        sendCorsHeaders();
         server_.send(204);
         return;
     }

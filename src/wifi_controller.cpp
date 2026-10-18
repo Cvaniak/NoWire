@@ -80,7 +80,13 @@ void WifiController::startPortal() {
     transitionTo(WifiState::kPortalActive);
 
     WiFiManager wm;
-    wm.setConfigPortalTimeout(static_cfg_.portal_timeout_sec);
+
+    // If no credentials saved yet, keep portal open indefinitely so it doesn't disappear
+    if (!settings_ || settings_->ssid[0] == '\0') {
+        wm.setConfigPortalTimeout(0);
+    } else {
+        wm.setConfigPortalTimeout(static_cfg_.portal_timeout_sec);
+    }
 
     char host_val[33] = {0};
     char ota_val[33] = {0};
@@ -100,28 +106,18 @@ void WifiController::startPortal() {
     wm.addParameter(&p_ota);
     wm.addParameter(&p_log);
 
-    // Custom portal styling & buttons
-    const char* extra_html =
-        "<hr/><div style='text-align:center;margin:15px 0;'>"
-        "<form action='/reboot' method='POST' style='display:inline;'><button "
-        "type='submit' style='background:#f44336;'>Reboot Device</button></form>"
-        "</div>";
+    // Keep standard menu items including built-in restart
+    std::vector<const char*> menu = {"wifi", "info", "param", "restart", "exit"};
+    wm.setMenu(menu);
     wm.setCustomHeadElement("<meta name='viewport' content='width=device-width, initial-scale=1'>");
-    wm.setCustomMenuHTML(extra_html);
 
-    wm.setWebServerCallback([&wm]() {
-        if (wm.server) {
-            wm.server->on("/reboot", [&wm]() {
-                wm.server->send(200, "text/plain", "Rebooting device...");
-                delay(500);
-                hal::Platform::restartChip();
-            });
-        }
-    });
+    const char* base_host = (settings_ && settings_->hostname[0] != '\0' &&
+                             strcmp(settings_->hostname, "esp-device") != 0)
+                                ? settings_->hostname
+                                : static_cfg_.default_hostname;
 
     char ap_ssid[48];
-    snprintf(ap_ssid, sizeof(ap_ssid), "%s-Setup",
-             (settings_ && settings_->hostname[0] != '\0') ? settings_->hostname : "NoWire");
+    snprintf(ap_ssid, sizeof(ap_ssid), "%s-Setup", base_host ? base_host : "NoWire");
 
     bool success = wm.autoConnect(ap_ssid);
 

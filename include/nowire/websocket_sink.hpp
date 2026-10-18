@@ -8,6 +8,11 @@
 #include <WebSocketsServer.h>
 #endif
 
+#if defined(ESP32)
+#include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
+#endif
+
 namespace nowire {
 
 class WebSocketSink final : public ILogSink {
@@ -37,9 +42,13 @@ private:
 
     WebSocketsServer server_;
 #endif
+#if defined(ESP32)
+    SemaphoreHandle_t mutex_ = nullptr;
+#endif
     uint16_t port_;
     CommandRegistry* commands_ = nullptr;
     size_t active_clients_ = 0;
 };
 
 }  // namespace nowire
+
