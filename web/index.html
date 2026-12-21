@@ -88,8 +88,10 @@
             background: var(--bg-card-sub);
             color: var(--text-main);
         }
-        input[type="text"], input[type="password"] {
+        input[type="text"], input[type="number"], input[type="password"] {
             outline: none;
+        }
+        input[type="text"], input[type="password"] {
             min-width: 150px;
         }
         input:focus { border-color: var(--primary); }
@@ -243,7 +245,8 @@
             <span id="conn-badge" class="badge badge-offline">Offline</span>
         </div>
         <div class="connection-bar">
-            <input type="text" id="target-ip" placeholder="192.168.100.x" />
+            <input type="text" id="target-ip" placeholder="192.168.1.x" onkeydown="if(event.key==='Enter') connectDevice()" />
+            <input type="number" id="target-port" placeholder="81" value="81" min="1" max="65535" title="WebSocket Port (default 81)" style="width: 80px;" onkeydown="if(event.key==='Enter') connectDevice()" />
             <button id="btn-connect" onclick="connectDevice()">Connect</button>
             <button class="btn-outline" onclick="scanSubnet()" title="Scan local /24 subnet for NoWire devices">🔍 Scan</button>
         </div>
@@ -353,12 +356,26 @@
 
 <script>
     let activeIp = '';
+    let activeHttpPort = 80;
     let wsPort = 81;
     let ws = null;
     let pollInterval = null;
     let isLogPaused = false;
     let rawLogs = [];
     const maxLogEntries = 600;
+
+    function getHttpBase() {
+        return activeHttpPort === 80 ? `http://${activeIp}` : `http://${activeIp}:${activeHttpPort}`;
+    }
+
+    function updateUrlParams(ip, wsP) {
+        try {
+            const url = new URL(window.location.href);
+            if (ip) url.searchParams.set('ip', ip);
+            if (wsP) url.searchParams.set('ws', String(wsP));
+            window.history.replaceState(null, '', url.toString());
+        } catch (e) {}
+    }
 
     // Real-Time Plotter Data
     const plotData = {}; // seriesName -> [{t, v}]
@@ -370,14 +387,27 @@
     window.addEventListener('DOMContentLoaded', () => {
         const params = new URLSearchParams(window.location.search);
         const ip = params.get('ip');
+        const portParam = params.get('port');
         const host = params.get('host');
         const wsParam = params.get('ws');
 
-        if (wsParam) wsPort = parseInt(wsParam, 10);
+        if (wsParam) {
+            const p = parseInt(wsParam, 10);
+            if (p >= 1 && p <= 65535) {
+                wsPort = p;
+                document.getElementById('target-port').value = p;
+            }
+        }
+        if (portParam) {
+            const p = parseInt(portParam, 10);
+            if (p >= 1 && p <= 65535) {
+                activeHttpPort = p;
+            }
+        }
         if (host) document.getElementById('device-title').innerText = host;
         if (ip) {
             document.getElementById('target-ip').value = ip;
-            connectDevice(ip);
+            connectDevice(ip, wsPort);
         }
         setupDropzone();
         initCanvas();
@@ -385,15 +415,36 @@
 
     let reconnectTimeout = null;
 
-    function connectDevice(ip) {
+    function connectDevice(ip, newWsPort) {
         if (!ip) ip = document.getElementById('target-ip').value.trim();
         if (!ip) {
             alert('Please enter a target device IP (e.g. 192.168.1.26)');
             return;
         }
+
+        // Allow ip:httpPort shorthand in IP field
+        const colonIdx = ip.lastIndexOf(':');
+        if (colonIdx > 0 && !ip.includes(']')) {
+            const parsedHttpPort = parseInt(ip.substring(colonIdx + 1), 10);
+            if (parsedHttpPort >= 1 && parsedHttpPort <= 65535) {
+                activeHttpPort = parsedHttpPort;
+                ip = ip.substring(0, colonIdx).trim();
+                document.getElementById('target-ip').value = ip;
+            }
+        }
+
+        if (!newWsPort) {
+            const portVal = parseInt(document.getElementById('target-port').value, 10);
+            newWsPort = (portVal >= 1 && portVal <= 65535) ? portVal : 81;
+        }
+
         activeIp = ip;
+        wsPort = newWsPort;
+        document.getElementById('target-port').value = wsPort;
+        updateUrlParams(activeIp, wsPort);
+
         setOnlineBadge('connecting');
-        addLogEntry('I', `Attempting connection to http://${ip}/ and ws://${ip}:${wsPort}...`);
+        addLogEntry('I', `Attempting connection to ${getHttpBase()}/ and ws://${ip}:${wsPort}...`);
 
         const btn = document.getElementById('btn-connect');
         if (btn) btn.innerText = 'Connecting...';
@@ -403,7 +454,7 @@
         if (pollInterval) clearInterval(pollInterval);
         pollInterval = setInterval(fetchDeviceInfo, 4000);
 
-        // Open WebSocket on port 81
+        // Open WebSocket on wsPort
         setupWebSocket(ip, wsPort);
     }
 
@@ -413,34 +464,49 @@
             reconnectTimeout = null;
         }
         if (ws) {
+            ws.onopen = null;
+            ws.onmessage = null;
+            ws.onclose = null;
+            ws.onerror = null;
             try { ws.close(); } catch(e) {}
             ws = null;
         }
 
         const wsUrl = `ws://${ip}:${port}/`;
         try {
-            ws = new WebSocket(wsUrl);
-            ws.onopen = () => {
+            const socket = new WebSocket(wsUrl);
+            ws = socket;
+            socket.onopen = () => {
+                if (socket !== ws) return;
+                if (reconnectTimeout) {
+                    clearTimeout(reconnectTimeout);
+                    reconnectTimeout = null;
+                }
                 setOnlineBadge(true);
                 const btn = document.getElementById('btn-connect');
                 if (btn) btn.innerText = 'Connected';
                 addLogEntry('I', `Connected to live WebSocket stream (${wsUrl})`);
             };
-            ws.onmessage = (evt) => {
+            socket.onmessage = (evt) => {
+                if (socket !== ws) return;
                 handleIncomingMessage(evt.data);
             };
-            ws.onclose = () => {
+            socket.onclose = () => {
+                if (socket !== ws) return;
+                ws = null;
                 const btn = document.getElementById('btn-connect');
                 if (btn) btn.innerText = 'Connect';
                 // Auto-reconnect if still active
-                if (activeIp === ip) {
+                if (activeIp === ip && !reconnectTimeout) {
                     addLogEntry('W', 'WebSocket disconnected. Auto-reconnecting in 3s...');
                     reconnectTimeout = setTimeout(() => {
+                        reconnectTimeout = null;
                         setupWebSocket(ip, port);
                     }, 3000);
                 }
             };
-            ws.onerror = (err) => {
+            socket.onerror = (err) => {
+                if (socket !== ws) return;
                 console.warn('WebSocket connection error:', err);
                 const btn = document.getElementById('btn-connect');
                 if (btn && btn.innerText === 'Connecting...') {
@@ -523,7 +589,7 @@
     async function fetchDeviceInfo() {
         if (!activeIp) return;
         try {
-            const resp = await fetch(`http://${activeIp}/api/info`);
+            const resp = await fetch(`${getHttpBase()}/api/info`);
             if (!resp.ok) throw new Error('HTTP ' + resp.status);
             const data = await resp.json();
 
@@ -549,7 +615,7 @@
             console.warn('Fetch device info error:', e);
             const btn = document.getElementById('btn-connect');
             if (btn && btn.innerText === 'Connecting...') {
-                addLogEntry('E', `Could not reach http://${activeIp}/api/info (${e.message})`);
+                addLogEntry('E', `Could not reach ${getHttpBase()}/api/info (${e.message})`);
                 btn.innerText = 'Connect';
             }
             if (!ws || ws.readyState !== WebSocket.OPEN) {
@@ -602,7 +668,7 @@
             ws.send(line);
         } else {
             try {
-                const resp = await fetch(`http://${activeIp}/api/cmd`, {
+                const resp = await fetch(`${getHttpBase()}/api/cmd`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: `cmd=${encodeURIComponent(line)}`
@@ -618,7 +684,7 @@
     async function triggerReboot() {
         if (!confirm('Reboot chip now?')) return;
         try {
-            await fetch(`http://${activeIp}/api/reboot`, { method: 'POST' });
+            await fetch(`${getHttpBase()}/api/reboot`, { method: 'POST' });
             addLogEntry('W', 'Reboot signal sent. Reconnecting in 5s...');
             setOnlineBadge(false);
         } catch (e) {
@@ -629,7 +695,7 @@
     async function triggerResetWifi() {
         if (!confirm('Forget Wi-Fi credentials and start setup portal on next boot?')) return;
         try {
-            await fetch(`http://${activeIp}/api/reset-wifi`, { method: 'POST' });
+            await fetch(`${getHttpBase()}/api/reset-wifi`, { method: 'POST' });
             alert('Wi-Fi credentials erased. Connect to device setup AP to configure.');
         } catch (e) {
             console.error(e);
@@ -643,7 +709,7 @@
 
         const body = `hostname=${encodeURIComponent(host)}&wifi_logging=${wifiLog}&ota_password=${encodeURIComponent(otaPass)}`;
         try {
-            const resp = await fetch(`http://${activeIp}/api/settings`, {
+            const resp = await fetch(`${getHttpBase()}/api/settings`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
                 body
@@ -668,18 +734,23 @@
         const base = prompt('Enter first 3 octets to scan (e.g. 192.168.1 or 192.168.100):', defaultBase);
         if (!base) return;
 
+        const portSuffix = activeHttpPort === 80 ? '' : `:${activeHttpPort}`;
+
         addLogEntry('I', `Scanning ${base}.1 - ${base}.254 for NoWire devices...`);
         let foundAny = false;
         const promises = [];
         for (let i = 1; i <= 254; i++) {
             const candidateIp = `${base}.${i}`;
-            const p = fetch(`http://${candidateIp}/api/info`, { signal: AbortSignal.timeout(1200) })
+            const p = fetch(`http://${candidateIp}${portSuffix}/api/info`, { signal: AbortSignal.timeout(1200) })
                 .then(r => r.json())
                 .then(data => {
+                    const isFirst = !foundAny;
                     foundAny = true;
-                    addLogEntry('I', `Found NoWire device: "${data.hostname}" @ ${candidateIp}`);
-                    document.getElementById('target-ip').value = candidateIp;
-                    connectDevice(candidateIp);
+                    addLogEntry('I', `Found NoWire device: "${data.hostname}" @ ${candidateIp}${portSuffix}`);
+                    if (isFirst) {
+                        document.getElementById('target-ip').value = candidateIp;
+                        connectDevice(candidateIp);
+                    }
                 }).catch(() => {});
             promises.push(p);
         }
@@ -835,7 +906,7 @@
         formData.append('firmware', file);
 
         const xhr = new XMLHttpRequest();
-        xhr.open('POST', `http://${activeIp}/api/update`);
+        xhr.open('POST', `${getHttpBase()}/api/update`);
         xhr.upload.onprogress = (e) => {
             if (e.lengthComputable) {
                 const pct = Math.round((e.loaded / e.total) * 100);
