@@ -64,9 +64,22 @@ void WebSocketSink::onWebSocketEvent(uint8_t num, WStype_t type, uint8_t* payloa
 
             if (commands_) {
                 CommandResponse res = commands_->dispatchLine(line_buf);
-                char reply[256];
-                snprintf(reply, sizeof(reply), "{\"ok\":%s,\"message\":\"%s\"}",
-                         res.ok ? "true" : "false", res.message);
+                char reply[320];
+                size_t pos = static_cast<size_t>(snprintf(
+                    reply, sizeof(reply), "{\"ok\":%s,\"message\":\"", res.ok ? "true" : "false"));
+                CommandRegistry::writeEscapedJsonString(res.message, [&](const char* s) {
+                    if (!s || pos >= sizeof(reply) - 3) {
+                        return;
+                    }
+                    size_t slen = strlen(s);
+                    size_t avail = sizeof(reply) - 3 - pos;
+                    size_t n = slen < avail ? slen : avail;
+                    memcpy(reply + pos, s, n);
+                    pos += n;
+                });
+                reply[pos++] = '\"';
+                reply[pos++] = '}';
+                reply[pos] = '\0';
                 server_.sendTXT(num, reply);
             }
             break;

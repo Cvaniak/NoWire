@@ -118,16 +118,26 @@ void HttpApiServer::handleInfo() {
     SystemInfo info{};
     hal::Platform::fillSystemInfo(info);
 
-    char json[1024];
-    size_t offset = snprintf(
-        json, sizeof(json),
+    String json;
+    json.reserve(1536);
+    auto append = [&json](const char* s) { json += s; };
+
+    char header_buf[512];
+    snprintf(
+        header_buf, sizeof(header_buf),
         "{\"chip_model\":\"%s\",\"sdk_version\":\"%s\",\"firmware_version\":\"%s\","
-        "\"hostname\":\"%s\",\"cpu_freq_mhz\":%lu,\"free_heap\":%lu,\"flash_size\":%lu,"
-        "\"uptime_ms\":%llu,\"rssi\":%d,\"ip\":\"%s\",\"mac\":\"%s\",\"wifi_logging\":%s,"
-        "\"ota_auth\":%s,\"commands\":[",
+        "\"hostname\":\"",
         info.chip_model, info.sdk_version,
-        static_cfg_ ? static_cfg_->firmware_version : "0.1.0",
-        settings_ ? settings_->hostname : "",
+        static_cfg_ ? static_cfg_->firmware_version : "0.1.0");
+    json += header_buf;
+    CommandRegistry::writeEscapedJsonString(settings_ ? settings_->hostname : "", append);
+
+    char metrics_buf[256];
+    snprintf(
+        metrics_buf, sizeof(metrics_buf),
+        "\",\"cpu_freq_mhz\":%lu,\"free_heap\":%lu,\"flash_size\":%lu,"
+        "\"uptime_ms\":%llu,\"rssi\":%d,\"ip\":\"%s\",\"mac\":\"%s\",\"wifi_logging\":%s,"
+        "\"ota_auth\":%s,\"commands\":",
         static_cast<unsigned long>(info.cpu_freq_mhz),
         static_cast<unsigned long>(info.free_heap_bytes),
         static_cast<unsigned long>(info.flash_size_bytes),
@@ -135,22 +145,14 @@ void HttpApiServer::handleInfo() {
         info.wifi_rssi_dbm, info.ip_address, info.mac_address,
         (settings_ && settings_->wifi_logging_enabled) ? "true" : "false",
         (settings_ && settings_->ota_password[0] != '\0') ? "true" : "false");
+    json += metrics_buf;
 
     if (commands_) {
-        const CommandEntry* entries = commands_->entries();
-        size_t count = commands_->count();
-        for (size_t i = 0; i < count; ++i) {
-            char cmd_item[128];
-            snprintf(cmd_item, sizeof(cmd_item), "%s{\"name\":\"%s\",\"desc\":\"%s\"}",
-                     i > 0 ? "," : "", entries[i].name ? entries[i].name : "",
-                     entries[i].description ? entries[i].description : "");
-            if (offset + strlen(cmd_item) < sizeof(json) - 10) {
-                strcat(json, cmd_item);
-                offset += strlen(cmd_item);
-            }
-        }
+        commands_->writeCommandsJson(append);
+    } else {
+        json += "[]";
     }
-    strcat(json, "]}");
+    json += "}";
 
     server_.send(200, "application/json", json);
 }
@@ -262,8 +264,13 @@ void HttpApiServer::handleCmd() {
     }
 
     CommandResponse res = commands_->dispatchLine(line.c_str());
-    char out[256];
-    snprintf(out, sizeof(out), "{\"ok\":%s,\"message\":\"%s\"}", res.ok ? "true" : "false", res.message);
+    String out;
+    out.reserve(192);
+    out += "{\"ok\":";
+    out += res.ok ? "true" : "false";
+    out += ",\"message\":\"";
+    CommandRegistry::writeEscapedJsonString(res.message, [&out](const char* s) { out += s; });
+    out += "\"}";
     server_.send(200, "application/json", out);
 }
 

@@ -30,30 +30,38 @@ void NoWireEngine::begin(const StaticConfig& config) {
     }
 
     // Register built-in commands
-    commands_.onCommand("REBOOT", "Reboots the device", [this](const char*, const char*) {
-        scheduleReboot(500);
-        return CommandResponse::success("Reboot scheduled");
-    });
-
-    commands_.onCommand("STATUS", "Prints system status", [this](const char*, const char*) {
-        char status_msg[128];
-        snprintf(status_msg, sizeof(status_msg), "Heap: %lu B, RSSI: %d dBm, IP: %s",
-                 static_cast<unsigned long>(hal::Platform::getFreeHeapBytes()),
-                 wifi_.rssi(), wifi_.ipAddress());
-        return CommandResponse::success(status_msg);
-    });
-
-    commands_.onCommand("LOGLEVEL", "Set log level (NONE, ERROR, WARN, INFO, DEBUG)",
-                        [this](const char*, const char* args) {
-                            if (!args || strlen(args) == 0) {
-                                return CommandResponse::success(logLevelToString(logger_.level()));
-                            }
-                            LogLevel lvl = logLevelFromString(args);
-                            logger_.setLevel(lvl);
-                            settings_.log_level = lvl;
-                            hal::Storage::saveSettings(settings_);
-                            return CommandResponse::success(logLevelToString(lvl));
+    commands_.onCommand("REBOOT", "Reboots the device", "System", {},
+                        [this](const char*, const char*) {
+                            scheduleReboot(500);
+                            return CommandResponse::success("Reboot scheduled");
                         });
+
+    commands_.onCommand("STATUS", "Prints system status", "System", {},
+                        [this](const char*, const char*) {
+                            char status_msg[128];
+                            snprintf(status_msg, sizeof(status_msg),
+                                     "Heap: %lu B, RSSI: %d dBm, IP: %s",
+                                     static_cast<unsigned long>(hal::Platform::getFreeHeapBytes()),
+                                     wifi_.rssi(), wifi_.ipAddress());
+                            return CommandResponse::success(status_msg);
+                        });
+
+    commands_.onCommand(
+        "LOGLEVEL", "Set or query log verbosity level", "System",
+        {CommandParam::choice("level", "NONE,ERROR,WARN,INFO,DEBUG",
+                              "Log verbosity (leave empty to query)")
+             .withDefault("INFO")
+             .optional()},
+        [this](const char*, const char* args) {
+            if (!args || strlen(args) == 0) {
+                return CommandResponse::success(logLevelToString(logger_.level()));
+            }
+            LogLevel lvl = logLevelFromString(args);
+            logger_.setLevel(lvl);
+            settings_.log_level = lvl;
+            hal::Storage::saveSettings(settings_);
+            return CommandResponse::success(logLevelToString(lvl));
+        });
 
     // Setup HTTP REST API dependencies
     http_.setDependencies(

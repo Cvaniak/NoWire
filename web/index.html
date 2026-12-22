@@ -6,234 +6,1215 @@
     <title>NoWire Dashboard</title>
     <style>
         :root {
-            --bg-main: #0f172a;
-            --bg-card: #1e293b;
-            --bg-card-sub: #334155;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --primary: #38bdf8;
-            --primary-hover: #0284c7;
+            /* Palette — restrained neutral dark surfaces */
+            --bg-base: #0b0d11;
+            --bg-surface: #12151c;
+            --bg-elevated: #191d26;
+            --bg-hover: #212633;
+            --bg-inset: #08090d;
+
+            /* Borders */
+            --border-subtle: #242936;
+            --border-strong: #343b4d;
+
+            /* Typography colors */
+            --text-primary: #eef1f6;
+            --text-secondary: #b6bfcf;
+            --text-muted: #7b8499;
+
+            /* Single primary accent */
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --accent-subtle: rgba(59, 130, 246, 0.14);
+            --accent-border: rgba(59, 130, 246, 0.42);
+
+            /* Semantic colors */
             --success: #22c55e;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --border: #334155;
+            --success-subtle: rgba(34, 197, 94, 0.12);
+            --success-border: rgba(34, 197, 94, 0.32);
+            --warning: #eab308;
+            --warning-subtle: rgba(234, 179, 8, 0.12);
+            --warning-border: rgba(234, 179, 8, 0.34);
+            --error: #ef4444;
+            --error-subtle: rgba(239, 68, 68, 0.12);
+            --error-border: rgba(239, 68, 68, 0.34);
+
+            /* Typography */
+            --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+            /* Spacing scale */
+            --space-1: 4px;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --space-5: 20px;
+            --space-6: 24px;
+
+            /* Radii */
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 10px;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            color-scheme: dark;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background-color: var(--bg-main);
-            color: var(--text-main);
-            padding: 20px;
+            font-family: var(--font-sans);
+            font-size: 14px;
+            line-height: 1.5;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            padding: var(--space-5);
             display: flex;
             justify-content: center;
+            -webkit-font-smoothing: antialiased;
         }
+
         .container {
             width: 100%;
-            max-width: 1100px;
+            max-width: 1180px;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-5);
+        }
+
+        .grid-2col {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 20px;
+            gap: var(--space-5);
         }
-        @media (min-width: 800px) {
+
+        @media (min-width: 860px) {
             .grid-2col {
-                display: grid;
                 grid-template-columns: 1fr 1fr;
-                gap: 20px;
             }
         }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-subtle);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-strong);
+        }
+
+        /* Header */
         header {
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            padding: 15px 20px;
-            background: var(--bg-card);
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            gap: 12px;
+            gap: var(--space-4);
+            padding: var(--space-4) var(--space-5);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
         }
+
         .header-title {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: var(--space-3);
+            min-width: 0;
         }
+
+        .brand-mark {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            background: var(--accent-subtle);
+            border: 1px solid var(--accent-border);
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
         .header-title h1 {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--primary);
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
+
         .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             font-size: 11px;
-            padding: 3px 8px;
-            border-radius: 6px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
-            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            white-space: nowrap;
         }
-        .badge-online { background: rgba(34, 197, 94, 0.2); color: var(--success); }
-        .badge-offline { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
-        .badge-connecting { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+
+        .badge::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .badge-online {
+            background: var(--success-subtle);
+            color: var(--success);
+            border-color: var(--success-border);
+        }
+
+        .badge-offline {
+            background: var(--error-subtle);
+            color: var(--error);
+            border-color: var(--error-border);
+        }
+
+        .badge-connecting {
+            background: var(--warning-subtle);
+            color: var(--warning);
+            border-color: var(--warning-border);
+        }
 
         .connection-bar {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: var(--space-2);
             flex-wrap: wrap;
         }
+
+        /* Controls */
         input, select, button {
             font-family: inherit;
-            font-size: 14px;
-            padding: 8px 12px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
-            background: var(--bg-card-sub);
-            color: var(--text-main);
+            font-size: 13px;
+            border-radius: var(--radius-sm);
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
         }
-        input[type="text"], input[type="number"], input[type="password"] {
+
+        input[type="text"],
+        input[type="number"],
+        input[type="password"],
+        input[type="search"],
+        select {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            padding: 7px 11px;
+            height: 34px;
             outline: none;
         }
-        input[type="text"], input[type="password"] {
-            min-width: 150px;
-        }
-        input:focus { border-color: var(--primary); }
-        button {
-            cursor: pointer;
-            font-weight: 600;
-            background: var(--primary);
-            color: #0f172a;
-            border: none;
-            transition: all 0.2s;
-        }
-        button:hover { background: var(--primary-hover); }
-        button.btn-warn { background: var(--warning); color: #0f172a; }
-        button.btn-danger { background: var(--danger); color: #fff; }
-        button.btn-outline {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text-main);
-        }
-        button.btn-outline:hover { background: var(--bg-card-sub); }
 
-        .card {
-            background: var(--bg-card);
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            padding: 20px;
+        input[type="text"],
+        input[type="password"],
+        input[type="search"] {
+            min-width: 140px;
         }
-        .card h2 {
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--primary);
-            margin-bottom: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-            gap: 12px;
-        }
-        .stat-box {
-            background: var(--bg-card-sub);
-            padding: 12px;
-            border-radius: 8px;
-        }
-        .stat-label {
-            font-size: 11px;
+
+        input::placeholder {
             color: var(--text-muted);
-            text-transform: uppercase;
-        }
-        .stat-val {
-            font-size: 16px;
-            font-weight: 700;
-            margin-top: 4px;
         }
 
-        /* Log Console */
-        .log-console {
-            background: #020617;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 13px;
-            height: 320px;
-            overflow-y: auto;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
+        input:hover:not(:disabled),
+        select:hover:not(:disabled) {
+            border-color: var(--border-strong);
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-subtle);
+        }
+
+        input.mono-input,
+        select.mono-input {
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+        }
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 34px;
+            padding: 0 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+            background: var(--accent);
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        button:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent);
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        button.btn-secondary {
+            background: var(--bg-elevated);
+            border-color: var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        button.btn-secondary:hover:not(:disabled) {
+            background: var(--bg-hover);
+            border-color: var(--border-strong);
+        }
+
+        button.btn-ghost {
+            background: transparent;
+            border-color: transparent;
+            color: var(--text-secondary);
+        }
+
+        button.btn-ghost:hover:not(:disabled) {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        button.btn-warn {
+            background: var(--warning-subtle);
+            border-color: var(--warning-border);
+            color: var(--warning);
+        }
+
+        button.btn-warn:hover:not(:disabled) {
+            background: rgba(234, 179, 8, 0.2);
+        }
+
+        button.btn-danger {
+            background: var(--error-subtle);
+            border-color: var(--error-border);
+            color: var(--error);
+        }
+
+        button.btn-danger:hover:not(:disabled) {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        button.btn-sm {
+            height: 28px;
+            padding: 0 10px;
+            font-size: 12px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: var(--space-5);
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: var(--space-4);
         }
-        .log-entry { line-height: 1.4; word-break: break-all; }
-        .log-d { color: #64748b; }
-        .log-i { color: #38bdf8; }
-        .log-w { color: #fbbf24; }
-        .log-e { color: #f87171; font-weight: bold; }
-        .log-p { color: #a78bfa; }
 
-        .console-controls {
+        .card-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            gap: var(--space-3);
             flex-wrap: wrap;
-            gap: 10px;
         }
-        .cmd-input-bar {
-            display: flex;
-            gap: 8px;
-            margin-top: 10px;
-        }
-        .cmd-input-bar input { flex-grow: 1; }
 
-        /* Plotter Canvas */
+        .card-title-group {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .card h2 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .pill-count {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 1px 8px;
+        }
+
+        /* Telemetry Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: var(--space-3);
+        }
+
+        .stat-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            padding: var(--space-3);
+            border-radius: var(--radius-md);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .stat-val {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: var(--space-1);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: var(--space-2);
+            flex-wrap: wrap;
+            margin-top: auto;
+        }
+
+        /* Plotter */
+        .plot-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-3);
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
         .plot-container {
             width: 100%;
-            height: 220px;
-            background: #020617;
-            border-radius: 8px;
-            border: 1px solid var(--border);
+            height: 210px;
+            background: var(--bg-inset);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
             position: relative;
+            overflow: hidden;
         }
+
         canvas {
             width: 100%;
             height: 100%;
             display: block;
         }
 
-        /* Commands Section */
-        .cmd-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 10px;
+        /* ==============================================================
+           Methods Browser, Favorites & Parameter Execution
+           ============================================================== */
+        .favorites-strip {
+            display: none;
+            flex-direction: column;
+            gap: var(--space-2);
+            padding: var(--space-3);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
         }
 
-        /* File Upload */
-        .dropzone {
-            border: 2px dashed var(--border);
-            border-radius: 8px;
-            padding: 25px;
-            text-align: center;
+        .favorites-strip.visible {
+            display: flex;
+        }
+
+        .favorites-strip-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .favorites-strip-header .star-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--warning);
+        }
+
+        .favorites-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+        }
+
+        .fav-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 3px 6px 3px 10px;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .fav-chip:hover {
+            border-color: var(--border-strong);
+            background: var(--bg-hover);
+        }
+
+        .fav-chip-name {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: none;
+            border: none;
+            padding: 0;
+            height: auto;
             cursor: pointer;
-            transition: all 0.2s;
         }
-        .dropzone:hover, .dropzone.dragover {
-            border-color: var(--primary);
-            background: rgba(56, 189, 248, 0.05);
+
+        .fav-chip-name:hover {
+            background: none;
+            color: var(--accent);
         }
-        .progress-bar-bg {
-            height: 8px;
-            background: var(--bg-card-sub);
+
+        .fav-chip-run {
+            height: 22px;
+            padding: 0 7px;
+            font-size: 11px;
             border-radius: 4px;
-            overflow: hidden;
-            margin-top: 12px;
+            background: var(--accent-subtle);
+            color: var(--accent);
+            border: 1px solid var(--accent-border);
+        }
+
+        .fav-chip-run:hover:not(:disabled) {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .fav-chip-unstar {
+            height: 22px;
+            width: 22px;
+            padding: 0;
+            border-radius: 4px;
+            background: transparent;
+            color: var(--warning);
+        }
+
+        .fav-chip-unstar:hover {
+            background: var(--bg-elevated);
+        }
+
+        .methods-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1 1 240px;
+            min-width: 200px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+            display: flex;
+        }
+
+        .search-wrap input {
+            width: 100%;
+            padding-left: 32px;
+            padding-right: 30px;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
             display: none;
         }
+
+        .search-clear.visible {
+            display: inline-flex;
+        }
+
+        .search-clear:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-tab {
+            height: 30px;
+            padding: 0 11px;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: var(--radius-sm);
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .filter-tab:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .filter-tab.active {
+            background: var(--accent-subtle);
+            color: var(--accent);
+            border-color: var(--accent-border);
+        }
+
+        .methods-list-scroll {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+            max-height: 520px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .category-group-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            padding: var(--space-2) 2px 2px;
+            margin-top: var(--space-1);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .category-group-label:first-child {
+            margin-top: 0;
+            padding-top: 0;
+        }
+
+        .category-group-label::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border-subtle);
+        }
+
+        .method-item {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            transition: border-color 0.15s ease;
+        }
+
+        .method-item:hover {
+            border-color: var(--border-strong);
+        }
+
+        .method-item.expanded {
+            border-color: var(--border-strong);
+            background: var(--bg-surface);
+        }
+
+        .method-row {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: 10px var(--space-3);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .star-btn {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            flex-shrink: 0;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            border-radius: var(--radius-sm);
+        }
+
+        .star-btn:hover {
+            background: var(--bg-hover);
+            color: var(--warning);
+        }
+
+        .star-btn.starred {
+            color: var(--warning);
+        }
+
+        .method-summary {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .method-headline {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .method-name {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .method-signature {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .method-cat-tag {
+            font-size: 10.5px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: var(--bg-base);
+            border: 1px solid var(--border-subtle);
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        .method-desc {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .method-item.expanded .method-desc {
+            white-space: normal;
+        }
+
+        .method-row-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            flex-shrink: 0;
+        }
+
+        .status-mini {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            border: 1px solid transparent;
+        }
+
+        .status-mini.ok {
+            color: var(--success);
+            background: var(--success-subtle);
+            border-color: var(--success-border);
+        }
+
+        .status-mini.err {
+            color: var(--error);
+            background: var(--error-subtle);
+            border-color: var(--error-border);
+        }
+
+        .status-mini.running {
+            color: var(--accent);
+            background: var(--accent-subtle);
+            border-color: var(--accent-border);
+        }
+
+        .chevron-icon {
+            color: var(--text-muted);
+            display: inline-flex;
+            transition: transform 0.16s ease;
+        }
+
+        .method-item.expanded .chevron-icon {
+            transform: rotate(180deg);
+            color: var(--text-primary);
+        }
+
+        .method-quick-feedback {
+            border-top: 1px solid var(--border-subtle);
+            padding: 7px var(--space-3);
+            background: var(--bg-inset);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-3);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            border-bottom-left-radius: var(--radius-md);
+            border-bottom-right-radius: var(--radius-md);
+        }
+
+        .method-quick-feedback-body {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .method-quick-feedback-msg {
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .method-quick-feedback.state-err .method-quick-feedback-msg {
+            color: #fca5a5;
+        }
+
+        .method-quick-feedback.state-running .method-quick-feedback-msg {
+            color: var(--text-muted);
+        }
+
+        /* Expanded Method Drawer */
+        .method-drawer {
+            border-top: 1px solid var(--border-subtle);
+            padding: var(--space-4);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+            background: rgba(8, 9, 13, 0.45);
+            border-bottom-left-radius: var(--radius-md);
+            border-bottom-right-radius: var(--radius-md);
+        }
+
+        .param-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: var(--space-3);
+        }
+
+        .param-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .param-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .param-name {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .param-required-mark {
+            color: var(--error);
+            margin-left: 2px;
+        }
+
+        .param-meta-tags {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .param-type-tag {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            color: var(--text-muted);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            padding: 0 5px;
+            border-radius: 4px;
+        }
+
+        .param-field input,
+        .param-field select {
+            width: 100%;
+            min-width: 0;
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+        }
+
+        .param-field.has-error input,
+        .param-field.has-error select {
+            border-color: var(--error);
+            box-shadow: 0 0 0 2px var(--error-subtle);
+        }
+
+        .param-hint {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .param-error {
+            font-size: 11.5px;
+            color: var(--error);
+            font-weight: 500;
+        }
+
+        .drawer-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-3);
+        }
+
+        .cmd-preview {
+            flex: 1 1 240px;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            background: var(--bg-inset);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 6px 10px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-secondary);
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .cmd-preview-prompt {
+            color: var(--text-muted);
+            user-select: none;
+        }
+
+        .drawer-buttons {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        /* Execution Feedback Box */
+        .exec-feedback {
+            border: 1px solid var(--border-subtle);
+            border-left-width: 3px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-inset);
+            padding: var(--space-3);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .exec-feedback.state-running {
+            border-left-color: var(--accent);
+        }
+
+        .exec-feedback.state-ok {
+            border-left-color: var(--success);
+        }
+
+        .exec-feedback.state-err {
+            border-left-color: var(--error);
+        }
+
+        .exec-feedback-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-2);
+            font-size: 11.5px;
+        }
+
+        .exec-status-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .exec-feedback.state-running .exec-status-label { color: var(--accent); }
+        .exec-feedback.state-ok .exec-status-label { color: var(--success); }
+        .exec-feedback.state-err .exec-status-label { color: var(--error); }
+
+        .exec-meta {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .exec-output {
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.45;
+        }
+
+        .empty-state {
+            padding: var(--space-6) var(--space-4);
+            text-align: center;
+            color: var(--text-muted);
+            background: var(--bg-inset);
+            border: 1px dashed var(--border-subtle);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+        }
+
+        .spinner {
+            width: 13px;
+            height: 13px;
+            border: 2px solid currentColor;
+            border-top-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Live Log Console */
+        .console-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: var(--space-3);
+        }
+
+        .console-actions {
+            display: flex;
+            gap: var(--space-2);
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .log-console {
+            background: var(--bg-inset);
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            height: 300px;
+            overflow-y: auto;
+            padding: var(--space-3);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .log-entry {
+            line-height: 1.45;
+            word-break: break-word;
+        }
+
+        .log-d { color: #6b7280; }
+        .log-i { color: #cbd5e1; }
+        .log-w { color: var(--warning); }
+        .log-e { color: #f87171; font-weight: 600; }
+        .log-s { color: var(--success); }
+        .log-cmd { color: var(--accent); }
+
+        .cmd-input-bar {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .cmd-input-bar input {
+            flex: 1;
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+        }
+
+        /* Configuration */
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .field-group label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .field-group input[type="text"],
+        .field-group input[type="password"] {
+            width: 100%;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: 4px 0;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .checkbox-row label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .inline-notice {
+            font-size: 12.5px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            display: none;
+        }
+
+        .inline-notice.visible { display: block; }
+        .inline-notice.ok {
+            color: var(--success);
+            background: var(--success-subtle);
+            border-color: var(--success-border);
+        }
+        .inline-notice.err {
+            color: var(--error);
+            background: var(--error-subtle);
+            border-color: var(--error-border);
+        }
+
+        /* Firmware Dropzone */
+        .dropzone {
+            border: 1px dashed var(--border-strong);
+            background: var(--bg-inset);
+            border-radius: var(--radius-md);
+            padding: 28px var(--space-4);
+            text-align: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-2);
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .dropzone:hover,
+        .dropzone.dragover {
+            border-color: var(--accent);
+            background: var(--accent-subtle);
+            color: var(--text-primary);
+        }
+
+        .dropzone-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .progress-bar-bg {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 999px;
+            overflow: hidden;
+            display: none;
+        }
+
         .progress-bar-fill {
             height: 100%;
             width: 0%;
-            background: var(--primary);
-            transition: width 0.1s;
+            background: var(--accent);
+            transition: width 0.12s ease;
+        }
+
+        .upload-status {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            min-height: 18px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: var(--space-3);
+            }
+            header, .card {
+                padding: var(--space-4);
+            }
+            .method-row {
+                flex-wrap: wrap;
+            }
         }
     </style>
 </head>
@@ -241,21 +1222,36 @@
 <div class="container">
     <header>
         <div class="header-title">
+            <span class="brand-mark" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                    <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                    <circle cx="12" cy="20" r="1"/>
+                </svg>
+            </span>
             <h1 id="device-title">NoWire Dashboard</h1>
             <span id="conn-badge" class="badge badge-offline">Offline</span>
         </div>
         <div class="connection-bar">
-            <input type="text" id="target-ip" placeholder="192.168.1.x" onkeydown="if(event.key==='Enter') connectDevice()" />
-            <input type="number" id="target-port" placeholder="81" value="81" min="1" max="65535" title="WebSocket Port (default 81)" style="width: 80px;" onkeydown="if(event.key==='Enter') connectDevice()" />
+            <input type="text" id="target-ip" class="mono-input" placeholder="192.168.1.x" aria-label="Device IP address" onkeydown="if(event.key==='Enter') connectDevice()" />
+            <input type="number" id="target-port" class="mono-input" placeholder="81" value="81" min="1" max="65535" title="WebSocket Port (default 81)" aria-label="WebSocket port" style="width: 78px;" onkeydown="if(event.key==='Enter') connectDevice()" />
             <button id="btn-connect" onclick="connectDevice()">Connect</button>
-            <button class="btn-outline" onclick="scanSubnet()" title="Scan local /24 subnet for NoWire devices">🔍 Scan</button>
+            <button class="btn-secondary" onclick="scanSubnet()" title="Scan local /24 subnet for NoWire devices">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                Scan
+            </button>
         </div>
     </header>
 
     <div class="grid-2col">
         <!-- Telemetry & Live Stats -->
         <div class="card">
-            <h2>Device Telemetry</h2>
+            <div class="card-header">
+                <h2>Device Telemetry</h2>
+            </div>
             <div class="stats-grid">
                 <div class="stat-box">
                     <div class="stat-label">Model</div>
@@ -274,7 +1270,7 @@
                     <div class="stat-val" id="stat-rssi">-</div>
                 </div>
             </div>
-            <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <div class="card-actions">
                 <button class="btn-warn" onclick="triggerReboot()">Reboot Device</button>
                 <button class="btn-danger" onclick="triggerResetWifi()">Forget Wi-Fi</button>
             </div>
@@ -282,87 +1278,197 @@
 
         <!-- Real-Time Telemetry Plotter -->
         <div class="card">
-            <h2>Real-Time Plotter <span style="font-size:12px; color:var(--text-muted);" id="plot-series-legend"></span></h2>
+            <div class="card-header">
+                <h2>Real-Time Plotter</h2>
+                <div class="plot-legend" id="plot-series-legend"></div>
+            </div>
             <div class="plot-container">
                 <canvas id="plotCanvas"></canvas>
             </div>
         </div>
     </div>
 
+    <!-- Methods Browser, Parameters & Favorites -->
+    <section class="card" aria-label="Device Methods">
+        <div class="card-header">
+            <div class="card-title-group">
+                <h2>Methods &amp; Commands</h2>
+                <span class="pill-count" id="methods-count-badge">0 methods</span>
+            </div>
+            <span style="font-size: 12px; color: var(--text-muted);" id="methods-showing-label"></span>
+        </div>
+
+        <!-- Pinned Favorites Strip -->
+        <div class="favorites-strip" id="favorites-strip">
+            <div class="favorites-strip-header">
+                <span class="star-label">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    Pinned Favorites
+                </span>
+                <span id="favorites-strip-count"></span>
+            </div>
+            <div class="favorites-chips" id="favorites-chips"></div>
+            <div id="favorites-last-feedback"></div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="methods-toolbar">
+            <div class="search-wrap">
+                <span class="search-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                </span>
+                <input type="search" id="method-search" placeholder="Search methods, descriptions, parameters... ( / )" aria-label="Search methods" oninput="onMethodSearchInput(this.value)" />
+                <button type="button" class="search-clear" id="method-search-clear" title="Clear search" aria-label="Clear search" onclick="clearMethodSearch()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="filter-tabs" id="method-filter-tabs" role="tablist" aria-label="Filter methods"></div>
+        </div>
+
+        <!-- Method List -->
+        <div class="methods-list-scroll" id="methods-list">
+            <div class="empty-state">Connect to a NoWire device to browse and invoke registered methods.</div>
+        </div>
+    </section>
+
     <!-- Live Log Console -->
     <div class="card">
         <div class="console-controls">
-            <h2>Live Logs & Terminal</h2>
-            <div style="display: flex; gap: 8px; align-items: center;">
-                <select id="log-filter" onchange="renderLogs()">
+            <h2>Live Logs &amp; Terminal</h2>
+            <div class="console-actions">
+                <select id="log-filter" onchange="renderLogs()" aria-label="Log level filter">
                     <option value="ALL">All Levels</option>
-                    <option value="D">Debug & Above</option>
-                    <option value="I" selected>Info & Above</option>
-                    <option value="W">Warn & Error</option>
+                    <option value="D">Debug &amp; Above</option>
+                    <option value="I" selected>Info &amp; Above</option>
+                    <option value="W">Warn &amp; Error</option>
                     <option value="E">Errors Only</option>
                 </select>
-                <button class="btn-outline" onclick="togglePauseLog()" id="btn-pause-log">Pause</button>
-                <button class="btn-outline" onclick="clearLogs()">Clear</button>
+                <button class="btn-secondary" onclick="togglePauseLog()" id="btn-pause-log">Pause</button>
+                <button class="btn-secondary" onclick="clearLogs()">Clear</button>
             </div>
         </div>
 
         <div class="log-console" id="log-container"></div>
 
         <div class="cmd-input-bar">
-            <input type="text" id="cmd-input" placeholder="Type custom command or G-Code (e.g. PING, STATUS, G0 X10)..." onkeydown="if(event.key==='Enter') sendCommand()" />
+            <input type="text" id="cmd-input" placeholder="Send raw command or G-Code (e.g. STATUS, LOGLEVEL DEBUG, G0 X10)..." aria-label="Raw command input" onkeydown="if(event.key==='Enter') sendCommand()" />
             <button onclick="sendCommand()">Send</button>
-        </div>
-
-        <div id="dynamic-commands-section" style="margin-top: 12px; display: none;">
-            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Registered Device Commands:</div>
-            <div class="cmd-buttons" id="cmd-buttons-list"></div>
         </div>
     </div>
 
     <!-- Settings & Firmware Update -->
     <div class="grid-2col">
         <div class="card">
-            <h2>Configuration</h2>
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-                <div>
-                    <label style="font-size: 12px; color: var(--text-muted);">Hostname</label>
-                    <input type="text" id="cfg-host" style="width: 100%; margin-top: 4px;" />
+            <div class="card-header">
+                <h2>Configuration</h2>
+            </div>
+            <div class="form-stack">
+                <div class="field-group">
+                    <label for="cfg-host">Hostname</label>
+                    <input type="text" id="cfg-host" class="mono-input" />
+                </div>
+                <div class="field-group">
+                    <label for="cfg-ota-pass">OTA Password (optional)</label>
+                    <input type="password" id="cfg-ota-pass" placeholder="Leave empty for open access" />
+                </div>
+                <div class="checkbox-row">
+                    <input type="checkbox" id="cfg-wifi-log" />
+                    <label for="cfg-wifi-log">Enable Wi-Fi Logging on Next Boot</label>
                 </div>
                 <div>
-                    <label style="font-size: 12px; color: var(--text-muted);">OTA Password (optional)</label>
-                    <input type="password" id="cfg-ota-pass" placeholder="Leave empty for open" style="width: 100%; margin-top: 4px;" />
+                    <button onclick="saveSettings()">Save Settings</button>
                 </div>
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="cfg-wifi-log" style="width: auto; cursor: pointer;" />
-                    <label for="cfg-wifi-log" style="cursor: pointer; font-size: 14px;">Enable Wi-Fi Logging on Next Boot</label>
-                </div>
-                <button onclick="saveSettings()">Save Settings</button>
+                <div class="inline-notice" id="settings-notice" role="status"></div>
             </div>
         </div>
 
         <div class="card">
-            <h2>Firmware Update (.bin)</h2>
+            <div class="card-header">
+                <h2>Firmware Update (.bin)</h2>
+            </div>
             <div class="dropzone" id="drop-area" onclick="document.getElementById('firmware-file').click()">
                 <input type="file" id="firmware-file" accept=".bin" style="display: none;" onchange="handleFileSelect(this.files[0])" />
-                <div id="drop-label">Click or Drag & Drop <strong>firmware.bin</strong> here</div>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <div id="drop-label">Click or drag &amp; drop <strong>firmware.bin</strong> here</div>
+                <div class="dropzone-sub">Flashes directly to the inactive OTA partition</div>
             </div>
             <div class="progress-bar-bg" id="upload-progress-bg">
                 <div class="progress-bar-fill" id="upload-progress-fill"></div>
             </div>
-            <div id="upload-status" style="font-size: 13px; margin-top: 8px; color: var(--text-muted); text-align: center;"></div>
+            <div id="upload-status" class="upload-status"></div>
         </div>
     </div>
 </div>
 
 <script>
+    // =========================================================================
+    // Core Connection & Telemetry State
+    // =========================================================================
     let activeIp = '';
     let activeHttpPort = 80;
     let wsPort = 81;
     let ws = null;
     let pollInterval = null;
+    let reconnectTimeout = null;
     let isLogPaused = false;
     let rawLogs = [];
     const maxLogEntries = 600;
+
+    // Real-Time Plotter Data
+    const plotData = {}; // seriesName -> [{t, v}]
+    const plotColors = ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#a855f7', '#06b6d4'];
+    let seriesColorMap = {};
+    let nextColorIndex = 0;
+
+    // =========================================================================
+    // Methods Browser, Parameters & Favorites State
+    // =========================================================================
+    const FAVORITES_STORAGE_KEY = 'nowire:favorites:v1';
+
+    let registeredCommands = [];       // Normalized command objects from /api/info
+    let lastCommandsSignature = '';    // Prevents polling from clobbering active DOM/inputs
+    let favoriteMethods = loadFavorites();
+    let methodSearchQuery = '';
+    let activeFilterTab = 'ALL';       // 'ALL' | 'FAVORITES' | 'CAT:<name>'
+    const expandedMethods = new Set(); // Set of canonical uppercase method names
+    const methodDraftValues = {};      // methodKey -> { [paramName]: string, __rawArgs?: string }
+    const methodValidationErrors = {}; // methodKey -> { [paramName]: string }
+    const methodExecState = {};        // methodKey -> { status: 'running'|'ok'|'err', message, command, durationMs, time }
+    let lastFavoriteExecKey = null;
+
+    function canonicalMethodKey(name) {
+        return String(name || '').trim().toUpperCase();
+    }
+
+    function loadFavorites() {
+        try {
+            const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+            if (!raw) return new Set();
+            const arr = JSON.parse(raw);
+            if (!Array.isArray(arr)) return new Set();
+            return new Set(arr.map(canonicalMethodKey).filter(Boolean));
+        } catch (e) {
+            return new Set();
+        }
+    }
+
+    function saveFavorites() {
+        try {
+            localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(Array.from(favoriteMethods)));
+        } catch (e) {
+            // Ignore storage quota / privacy mode errors
+        }
+    }
 
     function getHttpBase() {
         return activeHttpPort === 80 ? `http://${activeIp}` : `http://${activeIp}:${activeHttpPort}`;
@@ -377,13 +1483,9 @@
         } catch (e) {}
     }
 
-    // Real-Time Plotter Data
-    const plotData = {}; // seriesName -> [{t, v}]
-    const plotColors = ['#38bdf8', '#34d399', '#f43f5e', '#fbbf24', '#a78bfa'];
-    let seriesColorMap = {};
-    let nextColorIndex = 0;
-
-    // Read URL Parameters on load (e.g. ?ip=192.168.100.36&host=FireBeetle&ws=81)
+    // =========================================================================
+    // Initialization
+    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
         const params = new URLSearchParams(window.location.search);
         const ip = params.get('ip');
@@ -409,16 +1511,29 @@
             document.getElementById('target-ip').value = ip;
             connectDevice(ip, wsPort);
         }
+
+        // Keyboard shortcut '/' to focus method search when not typing in an input
+        window.addEventListener('keydown', (e) => {
+            if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+                e.preventDefault();
+                const searchEl = document.getElementById('method-search');
+                if (searchEl) searchEl.focus();
+            }
+        });
+
         setupDropzone();
         initCanvas();
+        renderMethodsPanel();
     });
 
-    let reconnectTimeout = null;
-
+    // =========================================================================
+    // Connection & WebSocket Handling
+    // =========================================================================
     function connectDevice(ip, newWsPort) {
         if (!ip) ip = document.getElementById('target-ip').value.trim();
         if (!ip) {
-            alert('Please enter a target device IP (e.g. 192.168.1.26)');
+            addLogEntry('W', 'Enter a target device IP address (e.g. 192.168.1.26) to connect.');
+            document.getElementById('target-ip').focus();
             return;
         }
 
@@ -449,12 +1564,10 @@
         const btn = document.getElementById('btn-connect');
         if (btn) btn.innerText = 'Connecting...';
 
-        // Fetch /api/info
         fetchDeviceInfo();
         if (pollInterval) clearInterval(pollInterval);
         pollInterval = setInterval(fetchDeviceInfo, 4000);
 
-        // Open WebSocket on wsPort
         setupWebSocket(ip, wsPort);
     }
 
@@ -468,7 +1581,7 @@
             ws.onmessage = null;
             ws.onclose = null;
             ws.onerror = null;
-            try { ws.close(); } catch(e) {}
+            try { ws.close(); } catch (e) {}
             ws = null;
         }
 
@@ -485,7 +1598,7 @@
                 setOnlineBadge(true);
                 const btn = document.getElementById('btn-connect');
                 if (btn) btn.innerText = 'Connected';
-                addLogEntry('I', `Connected to live WebSocket stream (${wsUrl})`);
+                addLogEntry('S', `Connected to live WebSocket stream (${wsUrl})`);
             };
             socket.onmessage = (evt) => {
                 if (socket !== ws) return;
@@ -496,7 +1609,6 @@
                 ws = null;
                 const btn = document.getElementById('btn-connect');
                 if (btn) btn.innerText = 'Connect';
-                // Auto-reconnect if still active
                 if (activeIp === ip && !reconnectTimeout) {
                     addLogEntry('W', 'WebSocket disconnected. Auto-reconnecting in 3s...');
                     reconnectTimeout = setTimeout(() => {
@@ -533,9 +1645,16 @@
                 try {
                     const json = JSON.parse(line.substring(6));
                     recordPlotPoint(json.k, json.t, json.v);
-                } catch (e) {
-                    // Ignore parse error on truncated lines
-                }
+                } catch (e) {}
+            } else if (line.startsWith('{') && line.endsWith('}')) {
+                try {
+                    const parsed = JSON.parse(line);
+                    if (typeof parsed.ok === 'boolean' && typeof parsed.message === 'string') {
+                        addLogEntry(parsed.ok ? 'S' : 'E', `< ${parsed.message}`);
+                        continue;
+                    }
+                } catch (e) {}
+                addLogEntry('I', line);
             } else {
                 let level = 'I';
                 if (line.startsWith('[D]')) level = 'D';
@@ -546,6 +1665,9 @@
         }
     }
 
+    // =========================================================================
+    // Live Log Console
+    // =========================================================================
     function addLogEntry(level, text) {
         rawLogs.push({ level, text, id: Date.now() });
         if (rawLogs.length > maxLogEntries) rawLogs.shift();
@@ -557,8 +1679,8 @@
         const filter = document.getElementById('log-filter').value;
 
         const filtered = rawLogs.filter(item => {
-            if (filter === 'ALL') return true;
-            if (filter === 'D') return true;
+            if (item.level === 'CMD' || item.level === 'S') return true;
+            if (filter === 'ALL' || filter === 'D') return true;
             if (filter === 'I') return item.level !== 'D';
             if (filter === 'W') return item.level === 'W' || item.level === 'E';
             if (filter === 'E') return item.level === 'E';
@@ -586,6 +1708,9 @@
         renderLogs();
     }
 
+    // =========================================================================
+    // Device Polling & Telemetry
+    // =========================================================================
     async function fetchDeviceInfo() {
         if (!activeIp) return;
         try {
@@ -595,7 +1720,7 @@
 
             setOnlineBadge(true);
             document.getElementById('device-title').innerText = data.hostname || 'NoWire Device';
-            document.getElementById('stat-model').innerText = data.chip_model;
+            document.getElementById('stat-model').innerText = data.chip_model || '-';
             document.getElementById('stat-heap').innerText = (data.free_heap / 1024).toFixed(1) + ' KB';
             document.getElementById('stat-rssi').innerText = data.rssi + ' dBm';
 
@@ -607,10 +1732,10 @@
 
             if (document.getElementById('cfg-host').value === '') {
                 document.getElementById('cfg-host').value = data.hostname || '';
-                document.getElementById('cfg-wifi-log').checked = data.wifi_logging;
+                document.getElementById('cfg-wifi-log').checked = Boolean(data.wifi_logging);
             }
 
-            renderCommandButtons(data.commands || []);
+            syncRegisteredCommands(data.commands || []);
         } catch (e) {
             console.warn('Fetch device info error:', e);
             const btn = document.getElementById('btn-connect');
@@ -627,7 +1752,7 @@
     function setOnlineBadge(state) {
         const badge = document.getElementById('conn-badge');
         if (state === 'connecting') {
-            badge.innerText = 'Connecting...';
+            badge.innerText = 'Connecting';
             badge.className = 'badge badge-connecting';
         } else if (state === true || state === 'online') {
             badge.innerText = 'Online';
@@ -638,35 +1763,782 @@
         }
     }
 
-    function renderCommandButtons(commands) {
-        const section = document.getElementById('dynamic-commands-section');
-        const list = document.getElementById('cmd-buttons-list');
-        if (!commands || commands.length === 0) {
-            section.style.display = 'none';
+    // =========================================================================
+    // Methods Normalization, Defaults, Validation & Execution
+    // =========================================================================
+    function normalizeCommands(rawCommands) {
+        return (Array.isArray(rawCommands) ? rawCommands : [])
+            .filter(c => c && c.name)
+            .map(c => {
+                const key = canonicalMethodKey(c.name);
+                const params = Array.isArray(c.params) ? c.params.filter(p => p && p.name).map(p => ({
+                    name: String(p.name),
+                    type: ['string', 'int', 'float', 'bool', 'enum'].includes(p.type) ? p.type : 'string',
+                    required: p.required !== false,
+                    default: p.default !== undefined && p.default !== null ? String(p.default) : '',
+                    desc: p.desc ? String(p.desc) : '',
+                    min: typeof p.min === 'number' && Number.isFinite(p.min) ? p.min : null,
+                    max: typeof p.max === 'number' && Number.isFinite(p.max) ? p.max : null,
+                    options: Array.isArray(p.options) ? p.options.map(String) : []
+                })) : [];
+
+                return {
+                    key,
+                    name: String(c.name),
+                    desc: c.desc ? String(c.desc) : '',
+                    category: c.category ? String(c.category).trim() : 'General',
+                    params
+                };
+            });
+    }
+
+    function getParamDefaultValue(param) {
+        if (param.default !== '') return param.default;
+        if (param.type === 'bool') return param.required ? 'false' : '';
+        if (param.type === 'enum' && param.required && param.options.length > 0) {
+            return param.options[0];
+        }
+        return '';
+    }
+
+    function ensureMethodDraft(cmd) {
+        if (!methodDraftValues[cmd.key]) {
+            const draft = { __rawArgs: '' };
+            for (const p of cmd.params) {
+                draft[p.name] = getParamDefaultValue(p);
+            }
+            methodDraftValues[cmd.key] = draft;
+        } else {
+            // Backfill any newly introduced params without overwriting user edits
+            for (const p of cmd.params) {
+                if (!(p.name in methodDraftValues[cmd.key])) {
+                    methodDraftValues[cmd.key][p.name] = getParamDefaultValue(p);
+                }
+            }
+        }
+        return methodDraftValues[cmd.key];
+    }
+
+    function syncRegisteredCommands(rawCommands) {
+        const normalized = normalizeCommands(rawCommands);
+        const signature = JSON.stringify(normalized);
+        if (signature === lastCommandsSignature) {
             return;
         }
-        section.style.display = 'block';
-        list.innerHTML = commands.map(c => {
-            return `<button class="btn-outline" onclick="dispatchDirectCommand('${c.name}')" title="${escapeHtml(c.desc)}">${escapeHtml(c.name)}</button>`;
-        }).join('');
+        lastCommandsSignature = signature;
+        registeredCommands = normalized;
+        for (const cmd of registeredCommands) {
+            ensureMethodDraft(cmd);
+        }
+        renderMethodsPanel();
     }
 
-    async function dispatchDirectCommand(cmd) {
-        document.getElementById('cmd-input').value = cmd;
-        await sendCommand();
+    function formatMethodSignature(cmd) {
+        if (!cmd.params.length) return '()';
+        const parts = cmd.params.map(p => `${p.name}${p.required ? '' : '?'}: ${p.type}`);
+        return `(${parts.join(', ')})`;
     }
 
+    function hasRequiredParams(cmd) {
+        return cmd.params.some(p => p.required);
+    }
+
+    function validateMethodDraft(cmd, draft) {
+        const errors = {};
+        for (const p of cmd.params) {
+            const raw = draft[p.name] !== undefined ? String(draft[p.name]).trim() : '';
+
+            if (raw === '') {
+                if (p.required) {
+                    errors[p.name] = 'Required';
+                }
+                continue;
+            }
+
+            if (p.type === 'int') {
+                if (!/^-?\d+$/.test(raw)) {
+                    errors[p.name] = 'Must be an integer';
+                    continue;
+                }
+                const num = parseInt(raw, 10);
+                if (p.min !== null && num < p.min) {
+                    errors[p.name] = `Minimum value is ${p.min}`;
+                } else if (p.max !== null && num > p.max) {
+                    errors[p.name] = `Maximum value is ${p.max}`;
+                }
+            } else if (p.type === 'float') {
+                const num = Number(raw);
+                if (!Number.isFinite(num)) {
+                    errors[p.name] = 'Must be a valid number';
+                    continue;
+                }
+                if (p.min !== null && num < p.min) {
+                    errors[p.name] = `Minimum value is ${p.min}`;
+                } else if (p.max !== null && num > p.max) {
+                    errors[p.name] = `Maximum value is ${p.max}`;
+                }
+            } else if (p.type === 'bool') {
+                if (!['true', 'false', '1', '0'].includes(raw.toLowerCase())) {
+                    errors[p.name] = 'Must be true or false';
+                }
+            } else if (p.type === 'enum' && p.options.length > 0) {
+                if (!p.options.includes(raw)) {
+                    errors[p.name] = `Must be one of: ${p.options.join(', ')}`;
+                }
+            }
+        }
+        return errors;
+    }
+
+    function composeCommandLine(cmd, draft) {
+        if (!cmd.params.length) {
+            const extra = (draft && draft.__rawArgs ? String(draft.__rawArgs).trim() : '');
+            return extra ? `${cmd.name} ${extra}` : cmd.name;
+        }
+
+        const values = cmd.params.map(p => {
+            const raw = draft && draft[p.name] !== undefined ? String(draft[p.name]).trim() : '';
+            if (raw === '') return '';
+            if (p.type === 'string' && /\s/.test(raw) && cmd.params.length > 1) {
+                return `"${raw.replace(/"/g, '\\"')}"`;
+            }
+            return raw;
+        });
+
+        // Omit trailing blank optional parameters
+        while (values.length > 0 && values[values.length - 1] === '') {
+            values.pop();
+        }
+
+        return values.length > 0 ? `${cmd.name} ${values.join(' ')}` : cmd.name;
+    }
+
+    function findCommandByKey(key) {
+        return registeredCommands.find(c => c.key === key) || null;
+    }
+
+    function toggleFavorite(key, event) {
+        if (event) event.stopPropagation();
+        if (favoriteMethods.has(key)) {
+            favoriteMethods.delete(key);
+        } else {
+            favoriteMethods.add(key);
+        }
+        saveFavorites();
+        renderMethodsPanel();
+    }
+
+    function toggleMethodExpand(key) {
+        if (expandedMethods.has(key)) {
+            expandedMethods.delete(key);
+        } else {
+            expandedMethods.add(key);
+        }
+        renderMethodsPanel();
+    }
+
+    function openAndFocusMethod(key) {
+        // Ensure visible in current filter if needed
+        const cmd = findCommandByKey(key);
+        if (!cmd) return;
+        if (activeFilterTab.startsWith('CAT:') && activeFilterTab !== `CAT:${cmd.category}`) {
+            activeFilterTab = 'ALL';
+        }
+        expandedMethods.add(key);
+        renderMethodsPanel();
+        const el = document.querySelector(`[data-method-key="${CSS.escape(key)}"]`);
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+
+    function onMethodSearchInput(val) {
+        methodSearchQuery = val;
+        const clearBtn = document.getElementById('method-search-clear');
+        if (clearBtn) clearBtn.classList.toggle('visible', val.length > 0);
+        renderMethodsListOnly();
+    }
+
+    function clearMethodSearch() {
+        const input = document.getElementById('method-search');
+        if (input) {
+            input.value = '';
+            input.focus();
+        }
+        onMethodSearchInput('');
+    }
+
+    function setFilterTab(tab) {
+        activeFilterTab = tab;
+        renderMethodsPanel();
+    }
+
+    function onParamInputChange(key, paramName, value) {
+        const cmd = findCommandByKey(key);
+        if (!cmd) return;
+        const draft = ensureMethodDraft(cmd);
+        draft[paramName] = value;
+
+        // Clear error for this field immediately when edited
+        if (methodValidationErrors[key] && methodValidationErrors[key][paramName]) {
+            delete methodValidationErrors[key][paramName];
+            const fieldEl = document.querySelector(`[data-field="${CSS.escape(key)}::${CSS.escape(paramName)}"]`);
+            if (fieldEl) {
+                fieldEl.classList.remove('has-error');
+                const errEl = fieldEl.querySelector('.param-error');
+                if (errEl) errEl.remove();
+            }
+        }
+
+        // Update live command preview without full re-render
+        const previewEl = document.querySelector(`[data-preview="${CSS.escape(key)}"]`);
+        if (previewEl) {
+            previewEl.textContent = composeCommandLine(cmd, draft);
+        }
+    }
+
+    function resetMethodDefaults(key, event) {
+        if (event) event.stopPropagation();
+        const cmd = findCommandByKey(key);
+        if (!cmd) return;
+        const draft = { __rawArgs: '' };
+        for (const p of cmd.params) {
+            draft[p.name] = getParamDefaultValue(p);
+        }
+        methodDraftValues[key] = draft;
+        delete methodValidationErrors[key];
+        renderMethodsPanel();
+    }
+
+    function clearMethodFeedback(key, event) {
+        if (event) event.stopPropagation();
+        delete methodExecState[key];
+        if (lastFavoriteExecKey === key) lastFavoriteExecKey = null;
+        renderMethodsPanel();
+    }
+
+    async function executeMethod(key, event, source = 'drawer') {
+        if (event) event.stopPropagation();
+        const cmd = findCommandByKey(key);
+        if (!cmd) return;
+
+        const draft = ensureMethodDraft(cmd);
+        const errors = validateMethodDraft(cmd, draft);
+        if (Object.keys(errors).length > 0) {
+            methodValidationErrors[key] = errors;
+            expandedMethods.add(key);
+            renderMethodsPanel();
+            return;
+        }
+        delete methodValidationErrors[key];
+
+        // Prevent concurrent duplicate execution on the same method
+        if (methodExecState[key]?.status === 'running') {
+            return;
+        }
+
+        const commandLine = composeCommandLine(cmd, draft);
+        const timestamp = new Date().toLocaleTimeString([], { hour12: false });
+
+        if (source === 'favorite') {
+            lastFavoriteExecKey = key;
+        }
+
+        if (!activeIp) {
+            if (source === 'drawer') expandedMethods.add(key);
+            methodExecState[key] = {
+                status: 'err',
+                command: commandLine,
+                message: 'Not connected to a device. Enter a device IP and click Connect first.',
+                durationMs: 0,
+                time: timestamp
+            };
+            renderMethodsPanel();
+            return;
+        }
+
+        methodExecState[key] = {
+            status: 'running',
+            command: commandLine,
+            message: 'Waiting for device response...',
+            durationMs: null,
+            time: timestamp
+        };
+        if (source === 'drawer') {
+            expandedMethods.add(key);
+        }
+        renderMethodsPanel();
+
+        addLogEntry('CMD', `> ${commandLine}`);
+        const startedAt = performance.now();
+
+        try {
+            const resp = await fetch(`${getHttpBase()}/api/cmd`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `cmd=${encodeURIComponent(commandLine)}`,
+                signal: AbortSignal.timeout(10000)
+            });
+
+            const durationMs = Math.round(performance.now() - startedAt);
+            const rawText = await resp.text();
+            let parsed = null;
+            try {
+                parsed = JSON.parse(rawText);
+            } catch (e) {}
+
+            if (!resp.ok) {
+                const msg = (parsed && parsed.message) ? parsed.message : `HTTP ${resp.status} ${resp.statusText || ''}`.trim();
+                methodExecState[key] = {
+                    status: 'err',
+                    command: commandLine,
+                    message: msg,
+                    durationMs,
+                    time: new Date().toLocaleTimeString([], { hour12: false })
+                };
+                addLogEntry('E', `< ${msg}`);
+            } else if (parsed && typeof parsed.ok === 'boolean') {
+                const msg = parsed.message || (parsed.ok ? 'OK' : 'Command failed');
+                methodExecState[key] = {
+                    status: parsed.ok ? 'ok' : 'err',
+                    command: commandLine,
+                    message: msg,
+                    durationMs,
+                    time: new Date().toLocaleTimeString([], { hour12: false })
+                };
+                addLogEntry(parsed.ok ? 'S' : 'E', `< ${msg}`);
+            } else {
+                const msg = rawText || 'OK';
+                methodExecState[key] = {
+                    status: 'ok',
+                    command: commandLine,
+                    message: msg,
+                    durationMs,
+                    time: new Date().toLocaleTimeString([], { hour12: false })
+                };
+                addLogEntry('S', `< ${msg}`);
+            }
+        } catch (e) {
+            const durationMs = Math.round(performance.now() - startedAt);
+            const msg = e.name === 'TimeoutError'
+                ? 'Request timed out after 10s'
+                : `Request failed: ${e.message}`;
+            methodExecState[key] = {
+                status: 'err',
+                command: commandLine,
+                message: msg,
+                durationMs,
+                time: new Date().toLocaleTimeString([], { hour12: false })
+            };
+            addLogEntry('E', `< ${msg}`);
+        }
+
+        renderMethodsPanel();
+    }
+
+    // =========================================================================
+    // Methods Browser Rendering
+    // =========================================================================
+    function getUniqueCategories() {
+        const cats = new Set();
+        for (const cmd of registeredCommands) {
+            cats.add(cmd.category || 'General');
+        }
+        return Array.from(cats).sort((a, b) => a.localeCompare(b));
+    }
+
+    function getFilteredCommands() {
+        const q = methodSearchQuery.trim().toLowerCase();
+        return registeredCommands.filter(cmd => {
+            if (activeFilterTab === 'FAVORITES' && !favoriteMethods.has(cmd.key)) {
+                return false;
+            }
+            if (activeFilterTab.startsWith('CAT:')) {
+                const targetCat = activeFilterTab.slice(4);
+                if ((cmd.category || 'General') !== targetCat) return false;
+            }
+            if (!q) return true;
+            if (cmd.name.toLowerCase().includes(q)) return true;
+            if (cmd.desc.toLowerCase().includes(q)) return true;
+            if ((cmd.category || '').toLowerCase().includes(q)) return true;
+            return cmd.params.some(p =>
+                p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)
+            );
+        });
+    }
+
+    function renderMethodsPanel() {
+        const total = registeredCommands.length;
+        const countBadge = document.getElementById('methods-count-badge');
+        if (countBadge) {
+            countBadge.textContent = `${total} ${total === 1 ? 'method' : 'methods'}`;
+        }
+
+        // Pinned Favorites Strip
+        const starredCommands = registeredCommands.filter(c => favoriteMethods.has(c.key));
+        const favStrip = document.getElementById('favorites-strip');
+        const favChips = document.getElementById('favorites-chips');
+        const favCountLabel = document.getElementById('favorites-strip-count');
+
+        if (starredCommands.length > 0) {
+            favStrip.classList.add('visible');
+            favCountLabel.textContent = `${starredCommands.length} pinned`;
+            favChips.innerHTML = starredCommands.map(cmd => {
+                const exec = methodExecState[cmd.key];
+                const isRunning = exec?.status === 'running';
+                const canQuickRun = !hasRequiredParams(cmd);
+                const keyJs = escapeJsAttr(cmd.key);
+                return `
+                    <div class="fav-chip">
+                        <button type="button" class="fav-chip-name" onclick="openAndFocusMethod('${keyJs}')" title="${escapeAttr(cmd.desc || cmd.name)}">
+                            ${escapeHtml(cmd.name)}
+                        </button>
+                        ${canQuickRun ? `
+                            <button type="button" class="fav-chip-run" ${isRunning ? 'disabled' : ''} onclick="executeMethod('${keyJs}', event, 'favorite')" title="Quick run ${escapeAttr(cmd.name)}">
+                                ${isRunning ? '<span class="spinner"></span>' : 'Run'}
+                            </button>
+                        ` : `
+                            <button type="button" class="fav-chip-run" onclick="openAndFocusMethod('${keyJs}')" title="Configure parameters for ${escapeAttr(cmd.name)}">
+                                Params
+                            </button>
+                        `}
+                        <button type="button" class="fav-chip-unstar" onclick="toggleFavorite('${keyJs}', event)" title="Unstar ${escapeAttr(cmd.name)}" aria-label="Unstar ${escapeAttr(cmd.name)}">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            const favFeedbackEl = document.getElementById('favorites-last-feedback');
+            const favExec = lastFavoriteExecKey ? methodExecState[lastFavoriteExecKey] : null;
+            if (favFeedbackEl) {
+                if (favExec && favoriteMethods.has(lastFavoriteExecKey)) {
+                    const stClass = favExec.status === 'running' ? 'state-running' : (favExec.status === 'ok' ? 'state-ok' : 'state-err');
+                    const statusTag = favExec.status === 'running'
+                        ? '<span class="spinner"></span> Running'
+                        : (favExec.status === 'ok' ? 'OK' : 'Error');
+                    const durText = favExec.durationMs !== null && favExec.durationMs !== undefined ? ` · ${favExec.durationMs}ms` : '';
+                    const keyJs = escapeJsAttr(lastFavoriteExecKey);
+                    favFeedbackEl.innerHTML = `
+                        <div class="exec-feedback ${stClass}" role="status" style="margin-top:2px;padding:8px 10px;">
+                            <div class="exec-feedback-header">
+                                <span class="exec-status-label">${statusTag} <span style="font-family:var(--font-mono);text-transform:none;color:var(--text-secondary);font-weight:500;">${escapeHtml(favExec.command)}</span></span>
+                                <span class="exec-meta">
+                                    <span>${escapeHtml((favExec.time || '') + durText)}</span>
+                                    ${favExec.status !== 'running' ? `<button type="button" class="btn-ghost btn-sm" style="height:20px;padding:0 6px;font-size:11px;" onclick="clearMethodFeedback('${keyJs}', event)">Dismiss</button>` : ''}
+                                </span>
+                            </div>
+                            <div class="exec-output">${escapeHtml(favExec.message)}</div>
+                        </div>
+                    `;
+                } else {
+                    favFeedbackEl.innerHTML = '';
+                }
+            }
+        } else {
+            favStrip.classList.remove('visible');
+            favChips.innerHTML = '';
+            const favFeedbackEl = document.getElementById('favorites-last-feedback');
+            if (favFeedbackEl) favFeedbackEl.innerHTML = '';
+        }
+
+        // Filter Tabs
+        const categories = getUniqueCategories();
+        if (activeFilterTab.startsWith('CAT:') && !categories.includes(activeFilterTab.slice(4))) {
+            activeFilterTab = 'ALL';
+        }
+        const tabsEl = document.getElementById('method-filter-tabs');
+        const tabsHtml = [
+            `<button type="button" role="tab" aria-selected="${activeFilterTab === 'ALL'}" class="filter-tab ${activeFilterTab === 'ALL' ? 'active' : ''}" onclick="setFilterTab('ALL')">All (${total})</button>`,
+            `<button type="button" role="tab" aria-selected="${activeFilterTab === 'FAVORITES'}" class="filter-tab ${activeFilterTab === 'FAVORITES' ? 'active' : ''}" onclick="setFilterTab('FAVORITES')">Favorites (${starredCommands.length})</button>`
+        ];
+        if (categories.length > 1) {
+            for (const cat of categories) {
+                const tabId = `CAT:${cat}`;
+                const catCount = registeredCommands.filter(c => (c.category || 'General') === cat).length;
+                tabsHtml.push(
+                    `<button type="button" role="tab" aria-selected="${activeFilterTab === tabId}" class="filter-tab ${activeFilterTab === tabId ? 'active' : ''}" onclick="setFilterTab('${escapeJsAttr(tabId)}')">${escapeHtml(cat)} (${catCount})</button>`
+                );
+            }
+        }
+        tabsEl.innerHTML = tabsHtml.join('');
+
+        renderMethodsListOnly();
+    }
+
+    function renderMethodsListOnly() {
+        const listEl = document.getElementById('methods-list');
+        const showingLabel = document.getElementById('methods-showing-label');
+
+        if (registeredCommands.length === 0) {
+            showingLabel.textContent = '';
+            listEl.innerHTML = activeIp
+                ? '<div class="empty-state">No registered methods reported by this device yet.</div>'
+                : '<div class="empty-state">Connect to a NoWire device to browse and invoke registered methods.</div>';
+            return;
+        }
+
+        const filtered = getFilteredCommands();
+        showingLabel.textContent = filtered.length === registeredCommands.length
+            ? ''
+            : `Showing ${filtered.length} of ${registeredCommands.length}`;
+
+        if (filtered.length === 0) {
+            if (activeFilterTab === 'FAVORITES' && !methodSearchQuery.trim()) {
+                listEl.innerHTML = '<div class="empty-state">No favorite methods yet. Click the star icon on any method to pin it here.</div>';
+            } else {
+                listEl.innerHTML = '<div class="empty-state">No methods match the current search or filter.</div>';
+            }
+            return;
+        }
+
+        const categories = getUniqueCategories();
+        const shouldGroup = activeFilterTab === 'ALL' && categories.length > 1 && !methodSearchQuery.trim();
+
+        if (!shouldGroup) {
+            listEl.innerHTML = filtered.map(renderMethodItem).join('');
+            return;
+        }
+
+        // Group by category
+        const grouped = new Map();
+        for (const cmd of filtered) {
+            const cat = cmd.category || 'General';
+            if (!grouped.has(cat)) grouped.set(cat, []);
+            grouped.get(cat).push(cmd);
+        }
+
+        let html = '';
+        for (const [cat, cmds] of grouped.entries()) {
+            html += `<div class="category-group-label">${escapeHtml(cat)}</div>`;
+            html += cmds.map(renderMethodItem).join('');
+        }
+        listEl.innerHTML = html;
+    }
+
+    function renderMethodItem(cmd) {
+        const isStarred = favoriteMethods.has(cmd.key);
+        const isExpanded = expandedMethods.has(cmd.key);
+        const exec = methodExecState[cmd.key];
+        const isRunning = exec?.status === 'running';
+        const canQuickRun = !hasRequiredParams(cmd);
+        const keyAttr = escapeAttr(cmd.key);
+        const keyJs = escapeJsAttr(cmd.key);
+
+        let quickFeedbackHtml = '';
+        if (exec && !isExpanded) {
+            const stClass = exec.status === 'running' ? 'state-running' : (exec.status === 'ok' ? 'state-ok' : 'state-err');
+            const badgeClass = exec.status === 'running' ? 'running' : (exec.status === 'ok' ? 'ok' : 'err');
+            const badgeLabel = exec.status === 'running'
+                ? 'Running'
+                : (exec.status === 'ok' ? `OK${exec.durationMs !== null ? ` · ${exec.durationMs}ms` : ''}` : 'Error');
+            quickFeedbackHtml = `
+                <div class="method-quick-feedback ${stClass}" role="status" onclick="event.stopPropagation()">
+                    <div class="method-quick-feedback-body">
+                        <span class="status-mini ${badgeClass}">${badgeLabel}</span>
+                        <span class="method-quick-feedback-msg" title="${escapeAttr(exec.message)}">${escapeHtml(exec.message)}</span>
+                    </div>
+                    ${exec.status !== 'running' ? `<button type="button" class="btn-ghost btn-sm" style="height:22px;padding:0 6px;font-size:11px;" onclick="clearMethodFeedback('${keyJs}', event)">Dismiss</button>` : ''}
+                </div>
+            `;
+        }
+
+        return `
+            <div class="method-item ${isExpanded ? 'expanded' : ''}" data-method-key="${keyAttr}">
+                <div class="method-row" onclick="toggleMethodExpand('${keyJs}')">
+                    <button type="button" class="star-btn ${isStarred ? 'starred' : ''}" onclick="toggleFavorite('${keyJs}', event)" aria-pressed="${isStarred}" aria-label="${isStarred ? 'Unstar' : 'Star'} ${escapeAttr(cmd.name)}" title="${isStarred ? 'Remove from favorites' : 'Add to favorites'}">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="${isStarred ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                    </button>
+                    <div class="method-summary">
+                        <div class="method-headline">
+                            <span class="method-name">${escapeHtml(cmd.name)}</span>
+                            <span class="method-signature">${escapeHtml(formatMethodSignature(cmd))}</span>
+                            ${cmd.category && cmd.category !== 'General' ? `<span class="method-cat-tag">${escapeHtml(cmd.category)}</span>` : ''}
+                        </div>
+                        ${cmd.desc ? `<div class="method-desc">${escapeHtml(cmd.desc)}</div>` : ''}
+                    </div>
+                    <div class="method-row-actions">
+                        ${canQuickRun ? `
+                            <button type="button" class="btn-secondary btn-sm" ${isRunning ? 'disabled' : ''} onclick="executeMethod('${keyJs}', event, 'row')" title="Execute ${escapeAttr(cmd.name)}">
+                                ${isRunning ? '<span class="spinner"></span>' : `
+                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                                `}
+                                Run
+                            </button>
+                        ` : `
+                            <button type="button" class="btn-secondary btn-sm" onclick="event.stopPropagation(); toggleMethodExpand('${keyJs}')">
+                                ${isExpanded ? 'Close' : 'Configure'}
+                            </button>
+                        `}
+                        <span class="chevron-icon" aria-hidden="true">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+                ${isExpanded ? renderMethodDrawer(cmd) : quickFeedbackHtml}
+            </div>
+        `;
+    }
+
+    function renderMethodDrawer(cmd) {
+        const draft = ensureMethodDraft(cmd);
+        const errors = methodValidationErrors[cmd.key] || {};
+        const exec = methodExecState[cmd.key];
+        const isRunning = exec?.status === 'running';
+        const keyAttr = escapeAttr(cmd.key);
+        const keyJs = escapeJsAttr(cmd.key);
+        const previewCmd = composeCommandLine(cmd, draft);
+
+        let paramsHtml = '';
+        if (cmd.params.length > 0) {
+            paramsHtml = `<div class="param-grid">${cmd.params.map(p => renderParamField(cmd.key, p, draft[p.name] ?? '', errors[p.name])).join('')}</div>`;
+        } else {
+            const rawVal = draft.__rawArgs ?? '';
+            paramsHtml = `
+                <div class="param-field">
+                    <div class="param-label-row">
+                        <span class="param-name">arguments</span>
+                        <span class="param-type-tag">optional raw args</span>
+                    </div>
+                    <input type="text" value="${escapeAttr(rawVal)}" placeholder="Optional arguments (leave empty to run without args)" oninput="onParamInputChange('${keyJs}', '__rawArgs', this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); executeMethod('${keyJs}', event); }" />
+                </div>
+            `;
+        }
+
+        let feedbackHtml = '';
+        if (exec) {
+            const stateClass = exec.status === 'running' ? 'state-running' : (exec.status === 'ok' ? 'state-ok' : 'state-err');
+            const labelHtml = exec.status === 'running'
+                ? '<span class="spinner"></span> Executing'
+                : (exec.status === 'ok' ? 'Success' : 'Error');
+            const metaParts = [];
+            if (exec.durationMs !== null && exec.durationMs !== undefined) metaParts.push(`${exec.durationMs} ms`);
+            if (exec.time) metaParts.push(exec.time);
+
+            feedbackHtml = `
+                <div class="exec-feedback ${stateClass}" role="status">
+                    <div class="exec-feedback-header">
+                        <span class="exec-status-label">${labelHtml}</span>
+                        <span class="exec-meta">
+                            <span>${escapeHtml(metaParts.join(' · '))}</span>
+                            ${exec.status !== 'running' ? `<button type="button" class="btn-ghost btn-sm" style="height:20px;padding:0 6px;font-size:11px;" onclick="clearMethodFeedback('${keyJs}', event)">Dismiss</button>` : ''}
+                        </span>
+                    </div>
+                    <div class="exec-output">${escapeHtml(exec.message)}</div>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="method-drawer" onclick="event.stopPropagation()">
+                ${paramsHtml}
+                <div class="drawer-footer">
+                    <div class="cmd-preview" title="Command payload to send">
+                        <span class="cmd-preview-prompt">$</span>
+                        <span data-preview="${keyAttr}">${escapeHtml(previewCmd)}</span>
+                    </div>
+                    <div class="drawer-buttons">
+                        ${cmd.params.length > 0 ? `<button type="button" class="btn-ghost btn-sm" onclick="resetMethodDefaults('${keyJs}', event)">Reset</button>` : ''}
+                        <button type="button" class="btn-sm" ${isRunning ? 'disabled' : ''} onclick="executeMethod('${keyJs}', event)">
+                            ${isRunning ? '<span class="spinner"></span> Running...' : `
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                                Execute
+                            `}
+                        </button>
+                    </div>
+                </div>
+                ${feedbackHtml}
+            </div>
+        `;
+    }
+
+    function renderParamField(methodKey, param, value, errorMsg) {
+        const keyAttr = escapeAttr(methodKey);
+        const nameAttr = escapeAttr(param.name);
+        const keyJs = escapeJsAttr(methodKey);
+        const nameJs = escapeJsAttr(param.name);
+        const fieldId = `param-${methodKey}-${param.name}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+        const hasError = Boolean(errorMsg);
+
+        let inputHtml = '';
+        const onEnter = `if(event.key==='Enter'){ event.preventDefault(); executeMethod('${keyJs}', event); }`;
+
+        if (param.type === 'enum' && param.options.length > 0) {
+            const opts = [];
+            if (!param.required) {
+                opts.push(`<option value="" ${value === '' ? 'selected' : ''}>— omit (optional) —</option>`);
+            }
+            for (const opt of param.options) {
+                opts.push(`<option value="${escapeAttr(opt)}" ${value === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`);
+            }
+            inputHtml = `<select id="${fieldId}" onchange="onParamInputChange('${keyJs}', '${nameJs}', this.value)">${opts.join('')}</select>`;
+        } else if (param.type === 'bool') {
+            const opts = [];
+            if (!param.required) {
+                opts.push(`<option value="" ${value === '' ? 'selected' : ''}>— omit (optional) —</option>`);
+            }
+            opts.push(`<option value="false" ${value === 'false' ? 'selected' : ''}>false</option>`);
+            opts.push(`<option value="true" ${value === 'true' ? 'selected' : ''}>true</option>`);
+            inputHtml = `<select id="${fieldId}" onchange="onParamInputChange('${keyJs}', '${nameJs}', this.value)">${opts.join('')}</select>`;
+        } else if (param.type === 'int' || param.type === 'float') {
+            const stepAttr = param.type === 'int' ? 'step="1"' : 'step="any"';
+            const minAttr = param.min !== null ? `min="${param.min}"` : '';
+            const maxAttr = param.max !== null ? `max="${param.max}"` : '';
+            const placeholder = param.default ? `Default: ${param.default}` : (param.type === 'int' ? '0' : '0.0');
+            inputHtml = `<input id="${fieldId}" type="number" ${stepAttr} ${minAttr} ${maxAttr} value="${escapeAttr(value)}" placeholder="${escapeAttr(placeholder)}" oninput="onParamInputChange('${keyJs}', '${nameJs}', this.value)" onkeydown="${onEnter}" />`;
+        } else {
+            const placeholder = param.default ? `Default: ${param.default}` : (param.required ? 'Required value' : 'Optional value');
+            inputHtml = `<input id="${fieldId}" type="text" value="${escapeAttr(value)}" placeholder="${escapeAttr(placeholder)}" oninput="onParamInputChange('${keyJs}', '${nameJs}', this.value)" onkeydown="${onEnter}" />`;
+        }
+
+        const hints = [];
+        if (param.desc) hints.push(param.desc);
+        if (param.min !== null && param.max !== null) {
+            hints.push(`Range: ${param.min}..${param.max}`);
+        } else if (param.min !== null) {
+            hints.push(`Min: ${param.min}`);
+        } else if (param.max !== null) {
+            hints.push(`Max: ${param.max}`);
+        }
+
+        return `
+            <div class="param-field ${hasError ? 'has-error' : ''}" data-field="${keyAttr}::${nameAttr}">
+                <div class="param-label-row">
+                    <label class="param-name" for="${fieldId}">
+                        ${escapeHtml(param.name)}${param.required ? '<span class="param-required-mark" title="Required">*</span>' : ''}
+                    </label>
+                    <span class="param-meta-tags">
+                        <span class="param-type-tag">${escapeHtml(param.type)}</span>
+                        ${!param.required ? '<span class="param-type-tag">optional</span>' : ''}
+                    </span>
+                </div>
+                ${inputHtml}
+                ${hints.length ? `<div class="param-hint">${escapeHtml(hints.join(' · '))}</div>` : ''}
+                ${hasError ? `<div class="param-error">${escapeHtml(errorMsg)}</div>` : ''}
+            </div>
+        `;
+    }
+
+    // =========================================================================
+    // Terminal Raw Command Input
+    // =========================================================================
     async function sendCommand() {
         const input = document.getElementById('cmd-input');
         const line = input.value.trim();
         if (!line) return;
 
-        addLogEntry('I', `> ${line}`);
+        addLogEntry('CMD', `> ${line}`);
         input.value = '';
 
         if (ws && ws.readyState === WebSocket.OPEN) {
             ws.send(line);
-        } else {
+        } else if (activeIp) {
             try {
                 const resp = await fetch(`${getHttpBase()}/api/cmd`, {
                     method: 'POST',
@@ -674,35 +2546,58 @@
                     body: `cmd=${encodeURIComponent(line)}`
                 });
                 const res = await resp.json();
-                addLogEntry(res.ok ? 'I' : 'E', `< ${res.message}`);
+                addLogEntry(res.ok ? 'S' : 'E', `< ${res.message}`);
             } catch (e) {
                 addLogEntry('E', `Command error: ${e.message}`);
             }
+        } else {
+            addLogEntry('E', 'Not connected to a device.');
         }
     }
 
+    // =========================================================================
+    // Device Actions & Settings
+    // =========================================================================
     async function triggerReboot() {
+        if (!activeIp) {
+            addLogEntry('W', 'Connect to a device before rebooting.');
+            return;
+        }
         if (!confirm('Reboot chip now?')) return;
         try {
             await fetch(`${getHttpBase()}/api/reboot`, { method: 'POST' });
             addLogEntry('W', 'Reboot signal sent. Reconnecting in 5s...');
             setOnlineBadge(false);
         } catch (e) {
-            console.error(e);
+            addLogEntry('E', `Reboot request failed: ${e.message}`);
         }
     }
 
     async function triggerResetWifi() {
+        if (!activeIp) {
+            addLogEntry('W', 'Connect to a device before resetting Wi-Fi.');
+            return;
+        }
         if (!confirm('Forget Wi-Fi credentials and start setup portal on next boot?')) return;
         try {
             await fetch(`${getHttpBase()}/api/reset-wifi`, { method: 'POST' });
-            alert('Wi-Fi credentials erased. Connect to device setup AP to configure.');
+            addLogEntry('W', 'Wi-Fi credentials erased. Connect to the device setup AP to reconfigure.');
         } catch (e) {
-            console.error(e);
+            addLogEntry('E', `Reset Wi-Fi failed: ${e.message}`);
         }
     }
 
+    function showSettingsNotice(ok, message) {
+        const el = document.getElementById('settings-notice');
+        el.textContent = message;
+        el.className = `inline-notice visible ${ok ? 'ok' : 'err'}`;
+    }
+
     async function saveSettings() {
+        if (!activeIp) {
+            showSettingsNotice(false, 'Not connected to a device.');
+            return;
+        }
         const host = document.getElementById('cfg-host').value.trim();
         const wifiLog = document.getElementById('cfg-wifi-log').checked ? '1' : '0';
         const otaPass = document.getElementById('cfg-ota-pass').value;
@@ -715,13 +2610,15 @@
                 body
             });
             const res = await resp.json();
-            alert(res.message || 'Settings saved');
+            showSettingsNotice(Boolean(res.ok), res.message || 'Settings saved');
         } catch (e) {
-            alert('Save error: ' + e.message);
+            showSettingsNotice(false, 'Save error: ' + e.message);
         }
     }
 
-    // Subnet Scanner Fallback
+    // =========================================================================
+    // Subnet Scanner
+    // =========================================================================
     async function scanSubnet() {
         let defaultBase = '192.168.1';
         const currentVal = document.getElementById('target-ip').value.trim();
@@ -746,7 +2643,7 @@
                 .then(data => {
                     const isFirst = !foundAny;
                     foundAny = true;
-                    addLogEntry('I', `Found NoWire device: "${data.hostname}" @ ${candidateIp}${portSuffix}`);
+                    addLogEntry('S', `Found NoWire device: "${data.hostname}" @ ${candidateIp}${portSuffix}`);
                     if (isFirst) {
                         document.getElementById('target-ip').value = candidateIp;
                         connectDevice(candidateIp);
@@ -760,7 +2657,9 @@
         }
     }
 
-    // Plotter Canvas Logic
+    // =========================================================================
+    // Real-Time Plotter Canvas
+    // =========================================================================
     let canvas, ctx;
     function initCanvas() {
         canvas = document.getElementById('plotCanvas');
@@ -772,8 +2671,12 @@
 
     function resizeCanvas() {
         if (!canvas) return;
-        canvas.width = canvas.parentElement.clientWidth;
-        canvas.height = canvas.parentElement.clientHeight;
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.parentElement.clientWidth;
+        const h = canvas.parentElement.clientHeight;
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     function recordPlotPoint(key, t, v) {
@@ -791,34 +2694,36 @@
     function updatePlotLegend() {
         const legend = document.getElementById('plot-series-legend');
         legend.innerHTML = Object.keys(plotData).map(k => {
-            return `<span style="color:${seriesColorMap[k]}; margin-left: 8px;">● ${escapeHtml(k)}</span>`;
+            return `<span style="color:${seriesColorMap[k]};">● ${escapeHtml(k)}</span>`;
         }).join('');
     }
 
     function drawPlot() {
         try {
             if (!canvas || !ctx) return;
-            const w = canvas.width;
-            const h = canvas.height;
+            const w = canvas.parentElement.clientWidth;
+            const h = canvas.parentElement.clientHeight;
 
             ctx.clearRect(0, 0, w, h);
 
-            // Draw subtle horizontal grid lines
-            ctx.strokeStyle = '#1e293b';
+            // Subtle horizontal grid lines
+            ctx.strokeStyle = '#1b1f29';
             ctx.lineWidth = 1;
-            for (let y = 25; y < h; y += 40) {
-                ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(w, y); ctx.stroke();
+            for (let y = 26; y < h - 10; y += 42) {
+                ctx.beginPath();
+                ctx.moveTo(42, y);
+                ctx.lineTo(w - 8, y);
+                ctx.stroke();
             }
 
-            // Stream status indicator in top-right
+            // Stream status indicator
             const isWsOpen = ws && ws.readyState === WebSocket.OPEN;
-            ctx.fillStyle = isWsOpen ? '#22c55e' : '#ef4444';
-            ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillStyle = isWsOpen ? '#22c55e' : '#7b8499';
+            ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
             ctx.textAlign = 'right';
-            ctx.fillText(isWsOpen ? '● Stream Live' : '○ Stream Paused', w - 12, 18);
+            ctx.fillText(isWsOpen ? '● LIVE' : '○ IDLE', w - 12, 18);
             ctx.textAlign = 'left';
 
-            // Determine min/max value across all series
             let minVal = Infinity, maxVal = -Infinity;
             let hasData = false;
             for (const k in plotData) {
@@ -830,37 +2735,40 @@
             }
 
             if (!hasData) {
-                ctx.fillStyle = '#475569';
-                ctx.font = '12px sans-serif';
-                ctx.fillText('Awaiting @plot telemetry...', 45, h / 2);
+                ctx.fillStyle = '#5a6378';
+                ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+                ctx.fillText('Awaiting @plot telemetry...', 48, h / 2 + 4);
                 return;
             }
 
             if (maxVal === minVal) { maxVal += 1; minVal -= 1; }
             const range = maxVal - minVal;
 
-            // Y-axis scale labels
-            ctx.fillStyle = '#64748b';
-            ctx.font = '10px monospace';
-            ctx.fillText(maxVal >= 100 || maxVal <= -100 ? maxVal.toFixed(0) : maxVal.toFixed(1), 6, 20);
-            ctx.fillText(minVal >= 100 || minVal <= -100 ? minVal.toFixed(0) : minVal.toFixed(1), 6, h - 10);
+            // Y-axis labels
+            ctx.fillStyle = '#7b8499';
+            ctx.font = '10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+            ctx.fillText(Math.abs(maxVal) >= 100 ? maxVal.toFixed(0) : maxVal.toFixed(1), 6, 20);
+            ctx.fillText(Math.abs(minVal) >= 100 ? minVal.toFixed(0) : minVal.toFixed(1), 6, h - 10);
 
-            // Left axis line
-            ctx.strokeStyle = '#334155';
-            ctx.beginPath(); ctx.moveTo(40, 10); ctx.lineTo(40, h - 10); ctx.stroke();
+            // Left axis
+            ctx.strokeStyle = '#242936';
+            ctx.beginPath();
+            ctx.moveTo(42, 10);
+            ctx.lineTo(42, h - 10);
+            ctx.stroke();
 
-            // Plot each series
+            // Plot series
             for (const k in plotData) {
                 const pts = plotData[k];
                 if (pts.length < 2) continue;
 
-                ctx.strokeStyle = seriesColorMap[k] || '#38bdf8';
-                ctx.lineWidth = 2;
+                ctx.strokeStyle = seriesColorMap[k] || '#3b82f6';
+                ctx.lineWidth = 1.75;
                 ctx.beginPath();
 
                 for (let i = 0; i < pts.length; i++) {
-                    const x = (i / (pts.length - 1)) * (w - 55) + 45;
-                    const y = h - ((pts[i].v - minVal) / range) * (h - 35) - 18;
+                    const x = (i / (pts.length - 1)) * (w - 56) + 46;
+                    const y = h - ((pts[i].v - minVal) / range) * (h - 36) - 18;
                     if (i === 0) ctx.moveTo(x, y);
                     else ctx.lineTo(x, y);
                 }
@@ -873,7 +2781,9 @@
         }
     }
 
-    // Firmware Drag-and-Drop
+    // =========================================================================
+    // Firmware Drag-and-Drop OTA
+    // =========================================================================
     function setupDropzone() {
         const dropArea = document.getElementById('drop-area');
         ['dragenter', 'dragover'].forEach(name => {
@@ -889,7 +2799,11 @@
 
     async function handleFileSelect(file) {
         if (!file || !file.name.endsWith('.bin')) {
-            alert('Please select a valid .bin firmware binary');
+            document.getElementById('upload-status').innerText = 'Please select a valid .bin firmware binary.';
+            return;
+        }
+        if (!activeIp) {
+            document.getElementById('upload-status').innerText = 'Connect to a device before flashing firmware.';
             return;
         }
         if (!confirm(`Flash ${file.name} (${(file.size / 1024).toFixed(1)} KB) to ${activeIp}?`)) return;
@@ -916,7 +2830,7 @@
         };
         xhr.onload = () => {
             if (xhr.status === 200) {
-                statusText.innerText = 'Upload successful! Device is rebooting...';
+                statusText.innerText = 'Upload successful. Device is rebooting...';
                 setOnlineBadge(false);
             } else {
                 statusText.innerText = 'Upload failed: ' + xhr.responseText;
@@ -928,8 +2842,24 @@
         xhr.send(formData);
     }
 
+    // =========================================================================
+    // Escaping Utilities
+    // =========================================================================
     function escapeHtml(s) {
-        return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return String(s ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    function escapeAttr(s) {
+        return escapeHtml(s)
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsAttr(s) {
+        return escapeAttr(String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
     }
 </script>
 </body>

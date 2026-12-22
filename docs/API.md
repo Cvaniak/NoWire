@@ -212,6 +212,21 @@ using CommandHandler = std::function<CommandResponse(const char* cmd, const char
 // Register a named command (case-insensitive name, human description, and callback)
 bool NoWire.commands().onCommand(const char* name, const char* description, CommandHandler handler);
 
+// Register a command with typed parameter schema (and optional category for UI grouping)
+bool NoWire.commands().onCommand(const char* name, const char* description,
+                                 std::initializer_list<CommandParam> params,
+                                 CommandHandler handler);
+bool NoWire.commands().onCommand(const char* name, const char* description, const char* category,
+                                 std::initializer_list<CommandParam> params,
+                                 CommandHandler handler);
+
+// Parameter helpers (CommandParam::string, integer, number, boolean, choice)
+// Chainable modifiers: .withDefault("..."), .optional(), .withMin(v), .withMax(v), .withRange(min, max)
+NoWire.commands().onCommand(
+    "SPEED", "Set target motor speed", "Motion",
+    {CommandParam::number("speed", "Target RPM").withDefault("50").withRange(-500.0f, 500.0f)},
+    [](const char*, const char* args) { return CommandResponse::success(args); });
+
 // Register a fallback handler for unrecognized commands (e.g. raw G-Code)
 void NoWire.commands().onFallback(CommandHandler fallback_handler);
 
@@ -312,7 +327,7 @@ Can be deployed to GitHub Pages or opened locally in any browser.
 * **Subnet Scanner:** Scans `/24` subnet (`192.168.100.1-254`) via background fetch probes to find NoWire devices.
 * **Live Log Viewer:** Color-coded logs with filter dropdown (All, Debug, Info, Warn, Error).
 * **Canvas Plotter:** Real-time multi-series graphing for `@plot` telemetry.
-* **Dynamic Buttons:** Reads registered commands from `/api/info` and displays clickable buttons.
+* **Method Browser, Parameters & Favorites:** Searchable, categorized browser for registered commands with `localStorage`-persisted pinned favorites, dynamically generated parameter forms (with defaults and validation), and per-method execution feedback.
 * **Drag-and-Drop OTA:** Drag any compiled `.bin` file into the window to flash with a live progress bar.
 
 ---
@@ -357,9 +372,23 @@ curl http://192.168.100.36/api/info
   "wifi_logging": true,
   "ota_auth": false,
   "commands": [
-    { "name": "REBOOT", "desc": "Reboots the device" },
-    { "name": "STATUS", "desc": "Prints system status" },
-    { "name": "LOGLEVEL", "desc": "Set log level (NONE, ERROR, WARN, INFO, DEBUG)" }
+    { "name": "REBOOT", "desc": "Reboots the device", "category": "System", "params": [] },
+    { "name": "STATUS", "desc": "Prints system status", "category": "System", "params": [] },
+    {
+      "name": "LOGLEVEL",
+      "desc": "Set or query log verbosity level",
+      "category": "System",
+      "params": [
+        {
+          "name": "level",
+          "type": "enum",
+          "required": false,
+          "default": "INFO",
+          "desc": "Log verbosity (leave empty to query)",
+          "options": ["NONE", "ERROR", "WARN", "INFO", "DEBUG"]
+        }
+      ]
+    }
   ]
 }
 ```
